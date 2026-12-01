@@ -825,6 +825,8 @@ button:focus-visible,.insert-btn:focus-visible,.thumb-item:focus-visible,input:f
   color:var(--fg);
   white-space:nowrap;margin-right:8px;padding-left:2px;
 }
+.tb-title .tb-ver{font-size:11.5px;font-weight:600;color:var(--fg-2);letter-spacing:.02em;}
+.tb-title .tb-ver b{font-weight:650;color:var(--fg-3);margin-left:2px;}
 .tb-title .mark{
   width:16px;height:16px;flex:0 0 16px;
   border-radius:3px;
@@ -2144,6 +2146,8 @@ body.comp-open #compView{display:flex;}
 .cv-tag{position:absolute;top:12px;z-index:6;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:650;background:rgba(0,0,0,.62);color:#fff;pointer-events:none;}
 .cv-tag.l{left:14px;}
 .cv-tag.r{right:30px;}
+body.view-panning,body.view-panning *{cursor:grabbing !important;user-select:none !important;-webkit-user-select:none !important;}
+body.view-panning #mainViewport{scroll-behavior:auto !important;}
 #splitOrganize{position:fixed;inset:0;z-index:350;display:none;flex-direction:column;background:var(--bg-app);color:var(--fg);}
 body.so-open #splitOrganize{display:flex;}
 .so-head{flex:0 0 auto;display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;background:var(--bg-chrome);border-bottom:1px solid var(--line);}
@@ -2436,7 +2440,7 @@ body:not(.theme-light) #pdfInfo .pi-rebuild.ok i{color:#4ade80;}body:not(.theme-
 
 <div id="app">
 <header id="topbar">
-    <span class="tb-title" title="Gomi PDF"><span class="mark"></span></span>
+    <span class="tb-title" title="Gomi PDF  バージョン 1.0.0（2026-12-01）"><span class="mark"></span><span class="tb-ver">Gomi PDF <b>v1.0.0</b></span></span>
     <nav id="tabbar" aria-label="開いているファイル"></nav>
     <div id="selHeader" class="mob-only" aria-live="polite">
       <button type="button" class="mh-btn" id="selClear" title="選択を解除" aria-label="選択を解除"><svg class="tb-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
@@ -2594,7 +2598,7 @@ body:not(.theme-light) #pdfInfo .pi-rebuild.ok i{color:#4ade80;}body:not(.theme-
     <label class="cd-opt"><input type="radio" name="compMode" value="high"><span><b>高品質</b><small>画質をほとんど落とさない（画像 約220ppi）</small></span></label>
     <label class="cd-opt"><input type="radio" name="compMode" value="normal" checked><span><b>標準</b><small>見た目はそのままで、しっかり小さく（画像 約150ppi）</small></span></label>
     <label class="cd-opt"><input type="radio" name="compMode" value="small"><span><b>小さく</b><small>容量を最優先（画像 約100ppi）</small></span></label>
-    <label class="cd-opt"><input type="radio" name="compMode" value="target"><span><b>容量を指定</b><small>画質をできるだけ保ちながら、指定の容量に近づけます</small><span class="cd-target"><input type="number" id="compTarget" min="0.1" step="0.1" value="5" inputmode="decimal"> MB 以下</span></span></label>
+    <label class="cd-opt"><input type="radio" name="compMode" value="target"><span><b>容量を指定</b><small>指定した容量を超えない範囲で、いちばん高い画質にします</small><span class="cd-target"><input type="number" id="compTarget" min="0.1" step="0.1" value="5" inputmode="decimal"> MB 以下</span></span></label>
     <div class="cd-actions"><button type="button" class="so-btn" id="compCancel">キャンセル</button><button type="button" class="so-btn cd-primary" id="compGo">圧縮して比較する</button></div>
   </div>
 </div>
@@ -9192,7 +9196,11 @@ function compMul(M, C){
           M[4]*C[0] + M[5]*C[2] + C[4], M[4]*C[1] + M[5]*C[3] + C[5]];
 }
 /* t: 0 = best quality ... 1 = smallest; used by the "target size" search */
-function compLevelParams(t){ return { ppi: 250 + (60 - 250) * t, q: 0.92 + (0.45 - 0.92) * t }; }
+/* t: -1 = the best this can do (2000 ppi = practically no downsampling, JPEG quality 97) ... 0 = 250 ppi / 92 ... 1 = 60 ppi / 45 */
+function compLevelParams(t){
+  if(t < 0){ const u = -t; return { ppi: 250 * Math.pow(8, u), q: 0.92 + 0.05 * u }; }
+  return { ppi: 250 + (60 - 250) * t, q: 0.92 + (0.45 - 0.92) * t };
+}
 
 /* --- content-stream scanner: reports q, Q, cm and Do only (strings, inline images, comments are skipped correctly) --- */
 function compScan(bytes, onOp){
@@ -9552,6 +9560,8 @@ async function compRunLevel(prep, P, say){
 
 function compApply(prep, results){
   const L = PDFLib, ctx = prep.pdf.context;
+  /* start from the original images every time (a "target size" search may build the file more than once) */
+  prep.imgs.forEach(function(it){ ctx.assign(it.ref, it.stream); });
   results.forEach(function(r, key){
     const it = prep.byKey.get(key), info = it.info;
     const dict = { Type: "XObject", Subtype: "Image", Width: r.W, Height: r.H, BitsPerComponent: 8 };
@@ -9570,36 +9580,53 @@ function compApply(prep, results){
 /* mode: { kind:"preset", key } | { kind:"target", bytes } */
 async function compressPdf(bytes, mode, say){
   const prep = await compPrepare(bytes, say);
-  let best, reached = true, pass = 0;
-  const sayP = function(t){ say(pass > 1 ? "（" + pass + "回目）" + t : t); };
+  let best, reached = true, pass = 0, top = false, bestT = null;
+  const sayP = function(t){
+    if(mode.kind === "target") say("目標に合う画質を探しています（" + pass + "回目）… " + t);
+    else say(t);
+  };
   const run = async function(P){ pass++; return await compRunLevel(prep, P, sayP); };
+  const build = async function(r){
+    say("ファイルを組み立てています…");
+    await compSleep();
+    compApply(prep, r.results);
+    return await prep.pdf.save({ useObjectStreams: true });
+  };
+  let out;
   if(mode.kind === "preset"){
     best = await run(COMP_PRESETS[mode.key]);
+    out = await build(best);
   }else{
+    /* The highest quality whose file still fits: first the very best setting, then the smallest, then a bisection
+       between them. Each pass only re-encodes images (decoded pixels are kept), and its size is estimated without saving. */
     const target = mode.bytes;
-    const r0 = await run(compLevelParams(0));
-    if(r0.est <= target){ best = r0; }
+    const rTop = await run(compLevelParams(-1));
+    if(rTop.est <= target){ best = rTop; bestT = -1; top = true; }
     else{
       const r1 = await run(compLevelParams(1));
-      if(r1.est > target){ best = r1; reached = false; }
+      if(r1.est > target){ best = r1; bestT = 1; reached = false; }
       else{
-        let lo = 0, hi = 1, bestR = r1;
-        for(let i = 0; i < 5; i++){
+        let lo = -1, hi = 1;
+        best = r1; bestT = 1;
+        for(let i = 0; i < 7; i++){
           const mid = (lo + hi) / 2;
           const r = await run(compLevelParams(mid));
-          if(r.est <= target){ hi = mid; bestR = r; } else lo = mid;
+          if(r.est <= target){ hi = mid; best = r; bestT = mid; } else lo = mid;
         }
-        best = bestR;
       }
     }
+    out = await build(best);
+    /* the estimate ignores how the file is packed at the end: if the real file came out over the target, step down a little */
+    for(let k = 0; reached && out.length > target && bestT < 1 && k < 4; k++){
+      bestT = Math.min(1, bestT + 0.04);
+      best = await run(compLevelParams(bestT));
+      top = false;
+      out = await build(best);
+    }
+    if(out.length > target) reached = false;
   }
-  say("ファイルを組み立てています…");
-  await compSleep();
-  compApply(prep, best.results);
-  const out = await prep.pdf.save({ useObjectStreams: true });
   const gain = out.length < bytes.length * 0.98;
-  const packed = prep.packSaved;
-  return { bytes: gain ? out : bytes, gain: gain, packed: packed, replaced: best.replaced, cmyk: best.cmyk, total: best.total, reached: reached };
+  return { bytes: gain ? out : bytes, gain: gain, packed: prep.packSaved, replaced: best.replaced, cmyk: best.cmyk, total: best.total, reached: reached, top: top };
 }
 
 /* ============================================================
@@ -9690,7 +9717,8 @@ async function compOpenView(doc, base, res, mode){
     if(res.packed > 1048576) notes.push("無圧縮だった描画データ " + formatBytes(res.packed) + " 分も詰めました（画質は変わりません）。");
     if(res.cmyk) notes.push("CMYK画像 " + res.cmyk + "枚はRGBに変換されます（印刷の色味が少し変わる場合があります）。");
     if(mode.kind === "target" && !res.reached) notes.push("目標の " + mode.mb + " MB には届きませんでした（これが最小です）。");
-    else if(mode.kind === "target") notes.push("目標 " + mode.mb + " MB 以下に収めました。");
+    else if(mode.kind === "target" && res.top) notes.push("目標 " + mode.mb + " MB に対して、最高画質のまま収まりました（これ以上画質は上げられません）。");
+    else if(mode.kind === "target") notes.push("目標 " + mode.mb + " MB を超えない範囲で、いちばん高い画質にしました。");
   }
   compEl("compNote").textContent = notes.join(" ");
   compEl("compSave").disabled = !res.gain;
@@ -11942,6 +11970,54 @@ el.mainViewport.addEventListener("pointerdown", annotPointerDown);
 window.addEventListener("pointermove", annotPointerMove);
 window.addEventListener("pointerup", annotPointerUp);
 window.addEventListener("pointercancel", annotPointerUp);
+/* Drag to move the view: with the select tool (or outside annotation mode), dragging empty page or the grey background
+   scrolls the page area, like the hand tool of a PDF viewer. It only starts once the mouse has really moved, so a plain
+   click or double-click does what it always did; pressing on an annotation still moves the annotation. */
+const viewPan = { armed: false, active: false, id: null, x: 0, y: 0, left: 0, top: 0, justPanned: false };
+el.mainViewport.addEventListener("pointerdown", function(ev){
+  viewPan.armed = false;
+  if(ev.pointerType !== "mouse" || ev.button !== 0) return;
+  if(state.moveMode || state.selectMode) return;               // page-management modes use the drag themselves
+  if(state.annotMode && state.annotTool !== "select") return;  // drawing / text tools draw with the drag
+  if(annotDraft.active) return;                                // the press caught an annotation or one of its handles
+  if(ev.target.closest("button, input, select, textarea, a, label, .annot-text-editor, [contenteditable]")) return;
+  const v = el.mainViewport, r = v.getBoundingClientRect();
+  if(ev.clientX - r.left >= v.clientWidth || ev.clientY - r.top >= v.clientHeight) return;   // a scroll bar
+  if(v.scrollWidth <= v.clientWidth + 1 && v.scrollHeight <= v.clientHeight + 1) return;     // nothing to move
+  viewPan.armed = true; viewPan.active = false; viewPan.id = ev.pointerId;
+  viewPan.x = ev.clientX; viewPan.y = ev.clientY;
+  viewPan.left = v.scrollLeft; viewPan.top = v.scrollTop;
+});
+window.addEventListener("pointermove", function(ev){
+  if(!viewPan.armed || ev.pointerId !== viewPan.id) return;
+  const dx = ev.clientX - viewPan.x, dy = ev.clientY - viewPan.y;
+  if(!viewPan.active){
+    if(Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+    viewPan.active = true;
+    document.body.classList.add("view-panning");
+    lastAnnotClick = { id: null, time: 0 };   // the press that started a drag is not half of a double-click
+    const sel = window.getSelection ? window.getSelection() : null;
+    if(sel && sel.removeAllRanges) sel.removeAllRanges();
+  }
+  ev.preventDefault();
+  el.mainViewport.scrollLeft = viewPan.left - dx;
+  el.mainViewport.scrollTop = viewPan.top - dy;
+});
+function endViewPan(ev){
+  if(!viewPan.armed || (ev && ev.pointerId !== viewPan.id)) return;
+  if(viewPan.active){
+    viewPan.justPanned = true;
+    setTimeout(function(){ viewPan.justPanned = false; }, 0);
+  }
+  viewPan.armed = viewPan.active = false;
+  document.body.classList.remove("view-panning");
+}
+window.addEventListener("pointerup", endViewPan);
+window.addEventListener("pointercancel", endViewPan);
+/* the click that ends a drag is not a click on the background (that would deselect the annotation) */
+el.mainViewport.addEventListener("click", function(ev){
+  if(viewPan.justPanned){ viewPan.justPanned = false; ev.stopImmediatePropagation(); ev.preventDefault(); }
+}, true);
 
 el.btnAnnot.addEventListener("click", function(){ setAnnotMode(!state.annotMode); });
 el.actAnnot.addEventListener("click", function(){ setAnnotMode(!state.annotMode); });
