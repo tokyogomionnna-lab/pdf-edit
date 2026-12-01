@@ -2108,6 +2108,42 @@ body[data-drop-side="add"] #dropPaneAdd{
 .menu-head.menu-head-sub{margin-top:6px;border-top:1px solid var(--line);padding-top:10px;}
 
 /* ---------- side-by-side organizer ---------- */
+#compDlg{position:fixed;inset:0;z-index:360;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5);}
+body.comp-dlg-open #compDlg{display:flex;}
+.cd-card{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px 16px;border-radius:12px;background:var(--bg-panel);color:var(--fg);border:1px solid var(--line-strong);box-shadow:0 18px 50px rgba(0,0,0,.45);}
+.cd-title{font-size:15px;font-weight:700;margin-bottom:6px;}
+.cd-note{margin:0 0 12px;font-size:12px;line-height:1.7;color:var(--fg-2);}
+.cd-opt{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;margin-bottom:6px;border:1px solid var(--line);border-radius:8px;cursor:pointer;}
+.cd-opt:hover{background:var(--bg-raised);}
+.cd-opt:has(input[type=radio]:checked){border-color:var(--accent);background:var(--accent-soft);}
+.cd-opt input[type=radio]{margin-top:3px;accent-color:var(--accent);}
+.cd-opt > span{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.cd-opt b{font-size:13px;font-weight:650;}
+.cd-opt small{font-size:11.5px;color:var(--fg-3);line-height:1.5;}
+.cd-target{flex-direction:row !important;align-items:center;gap:6px !important;margin-top:4px;font-size:12.5px;}
+.cd-target input{width:84px;height:28px;padding:0 8px;border:1px solid var(--line-strong);border-radius:6px;background:var(--bg-panel);color:var(--fg);font-size:13px;}
+.cd-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;}
+.so-btn.cd-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:650;}
+.so-btn.cd-primary:hover:not(:disabled){filter:brightness(1.08);background:var(--accent);}
+#compView{position:fixed;inset:0;z-index:355;display:none;flex-direction:column;background:var(--bg-app);color:var(--fg);}
+body.comp-open #compView{display:flex;}
+.cv-head{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 14px;flex-wrap:wrap;background:var(--bg-chrome);border-bottom:1px solid var(--line);}
+.cv-sizes{display:flex;align-items:baseline;gap:8px;font-size:13px;color:var(--fg-2);}
+.cv-sizes b{color:var(--fg);font-size:14px;}
+.cv-ratio{color:var(--ok);font-weight:650;}
+.cv-page{font-size:12.5px;min-width:48px;text-align:center;color:var(--fg-2);}
+.cv-note{flex:0 0 auto;padding:6px 14px;font-size:12px;color:var(--fg-2);border-bottom:1px solid var(--line);}
+#compBody{position:relative;flex:1 1 auto;min-height:0;display:flex;}
+#compStage{flex:1 1 auto;min-width:0;display:flex;overflow:auto;padding:20px;background:var(--bg-panel);}
+#compWrap{position:relative;flex:0 0 auto;margin:auto;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.35);}
+#compWrap canvas{position:absolute;left:0;top:0;display:block;}
+#compHandle{position:absolute;top:0;bottom:0;width:28px;margin-left:-14px;z-index:5;cursor:ew-resize;touch-action:none;outline:none;display:flex;align-items:center;justify-content:center;}
+#compHandle::before{content:"";position:absolute;left:13px;top:0;bottom:0;width:2px;background:var(--accent);box-shadow:0 0 0 1px rgba(255,255,255,.7);}
+.cv-grip{position:relative;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 1px 6px rgba(0,0,0,.45);}
+#compHandle:focus-visible .cv-grip,#compHandle.drag .cv-grip{outline:2px solid #fff;}
+.cv-tag{position:absolute;top:12px;z-index:6;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:650;background:rgba(0,0,0,.62);color:#fff;pointer-events:none;}
+.cv-tag.l{left:14px;}
+.cv-tag.r{right:30px;}
 #splitOrganize{position:fixed;inset:0;z-index:350;display:none;flex-direction:column;background:var(--bg-app);color:var(--fg);}
 body.so-open #splitOrganize{display:flex;}
 .so-head{flex:0 0 auto;display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;background:var(--bg-chrome);border-bottom:1px solid var(--line);}
@@ -2417,6 +2453,7 @@ body:not(.theme-light) #pdfInfo .pi-rebuild.ok i{color:#4ade80;}body:not(.theme-
     <button class="tb-btn" id="btnSave" title="名前を付けて保存 (Ctrl+S)" aria-label="名前を付けて保存" disabled><svg class="tb-icon" viewBox="0 0 24 24"><path d="M12 3v11.5m0 0-3.5-3.5M12 14.5 15.5 11"/><path d="M5 16.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-2.5"/></svg></button>
     <button class="tb-btn" id="btnPrint" title="印刷 (Ctrl+P)" aria-label="印刷" disabled><svg class="tb-icon" viewBox="0 0 24 24"><path d="M7 8.5V4.5A1 1 0 0 1 8 3.5h8a1 1 0 0 1 1 1v4"/><rect x="4.5" y="8.5" width="15" height="7" rx="1.5"/><rect x="7" y="13" width="10" height="7.5" rx="1"/></svg></button>
     <button class="tb-btn" id="btnExportImage" title="画像で保存 (PNG / JPEG)" aria-label="画像で保存" disabled><svg class="tb-icon" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 4.5-4.5a1.5 1.5 0 0 1 2 0L14 16m-1.5-1.5 2-2a1.5 1.5 0 0 1 2 0L20 15.5"/></svg></button>
+    <button class="tb-btn" id="btnCompress" title="PDFを圧縮（容量を小さくする）" aria-label="PDFを圧縮" disabled><svg class="tb-icon" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
     <span class="tb-sep"></span>
     <button class="tb-btn" id="btnUndo" title="元に戻す (Ctrl+Z)" aria-label="元に戻す" disabled><svg class="tb-icon" viewBox="0 0 24 24"><path d="M9 14 4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3.5"/></svg></button>
     <button class="tb-btn" id="btnRedo" title="やり直す (Ctrl+Y)" aria-label="やり直す" disabled><svg class="tb-icon" viewBox="0 0 24 24"><path d="m15 14 4.5-4.5L15 5"/><path d="M19.5 9.5H10a5.5 5.5 0 0 0 0 11h3.5"/></svg></button>
@@ -2547,6 +2584,41 @@ body:not(.theme-light) #pdfInfo .pi-rebuild.ok i{color:#4ade80;}body:not(.theme-
   <div class="confirm-actions">
     <button type="button" class="tb-btn" id="confirmCancel">キャンセル</button>
     <button type="button" class="tb-btn danger" id="confirmOk">削除</button>
+  </div>
+</div>
+
+<div id="compDlg" aria-hidden="true">
+  <div class="cd-card" role="dialog" aria-label="PDFを圧縮">
+    <div class="cd-title">PDFを圧縮</div>
+    <p class="cd-note">画像の解像度と画質を下げて、容量を小さくします。文字や図形はそのままです。いまの編集内容も反映されます。圧縮の結果は、保存する前に比較できます。</p>
+    <label class="cd-opt"><input type="radio" name="compMode" value="high"><span><b>高品質</b><small>画質をほとんど落とさない（画像 約220ppi）</small></span></label>
+    <label class="cd-opt"><input type="radio" name="compMode" value="normal" checked><span><b>標準</b><small>見た目はそのままで、しっかり小さく（画像 約150ppi）</small></span></label>
+    <label class="cd-opt"><input type="radio" name="compMode" value="small"><span><b>小さく</b><small>容量を最優先（画像 約100ppi）</small></span></label>
+    <label class="cd-opt"><input type="radio" name="compMode" value="target"><span><b>容量を指定</b><small>画質をできるだけ保ちながら、指定の容量に近づけます</small><span class="cd-target"><input type="number" id="compTarget" min="0.1" step="0.1" value="5" inputmode="decimal"> MB 以下</span></span></label>
+    <div class="cd-actions"><button type="button" class="so-btn" id="compCancel">キャンセル</button><button type="button" class="so-btn cd-primary" id="compGo">圧縮して比較する</button></div>
+  </div>
+</div>
+
+<div id="compView" aria-hidden="true">
+  <div class="cv-head">
+    <div class="so-title">PDFを圧縮</div>
+    <div id="compSizes" class="cv-sizes"></div>
+    <div class="so-spacer"></div>
+    <button type="button" class="so-btn" id="compPrev" title="前のページ">‹</button>
+    <span id="compPageNo" class="cv-page">1 / 1</span>
+    <button type="button" class="so-btn" id="compNext" title="次のページ">›</button>
+    <select id="compZoom" class="so-btn" title="拡大して細部を見比べる">
+      <option value="1">全体</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option>
+    </select>
+    <button type="button" class="so-btn" id="compRedo">設定を変える</button>
+    <button type="button" class="so-btn" id="compOpenTab">圧縮版を新しいタブで開く</button>
+    <button type="button" class="so-btn cd-primary" id="compSave">圧縮版を保存</button>
+    <button type="button" class="so-btn" id="compClose">閉じる</button>
+  </div>
+  <div id="compNote" class="cv-note"></div>
+  <div id="compBody">
+    <div id="compStage"><div id="compWrap"><div id="compHandle" tabindex="0" role="slider" aria-label="圧縮前と圧縮後の境目" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="cv-grip">⇔</span></div></div></div>
+    <span class="cv-tag l">圧縮前</span><span class="cv-tag r">圧縮後</span>
   </div>
 </div>
 
@@ -3002,7 +3074,8 @@ function base64ToUint8Array(b64){
 }
 const fontkit = window.fontkit || null;
 
-const MAX_FILE_BYTES = 100 * 1024 * 1024; // 100MB
+const MAX_FILE_BYTES = 1024 * 1024 * 1024; // 1GB (the real limit is the browser's memory)
+const BIG_FILE_BYTES = 150 * 1024 * 1024;   // above this, say that opening will take a while
 const MOBILE_BREAKPOINT = 768;
 /* On a touch-primary device, native HTML5 drag-and-drop (triggered by the
    draggable="true" attribute) can hijack a long-press before our own
@@ -4642,6 +4715,7 @@ function renderViews(){
   el.mobSave.disabled = !hasDoc;
   el.mobPrint.disabled = !hasDoc;
   el.btnExportImage.disabled = !hasDoc;
+  document.getElementById("btnCompress").disabled = !hasDoc;
   el.btnAnnot.disabled = !hasDoc;
   el.actAnnot.disabled = !hasDoc;
   el.actSelect.disabled = !hasDoc;
@@ -5353,9 +5427,10 @@ async function openFiles(fileList){
   try{
     for(const file of files){
       if(file.size > MAX_FILE_BYTES){
-        toast(file.name + " は100MBを超えているため開けません");
+        toast(file.name + " は1GBを超えているため開けません");
         continue;
       }
+      if(file.size > BIG_FILE_BYTES) el.overlayText.textContent = "大きなPDF（" + Math.round(file.size / 1048576) + "MB）を読み込んでいます。しばらくお待ちください…";
       const buf = await file.arrayBuffer();
       const doc = await createDocFromBytes(new Uint8Array(buf), file.name);
       state.docs.push(doc);
@@ -5751,7 +5826,7 @@ async function insertBlankPage(barIndex){
 async function insertFileAt(file, barIndex){
   const doc = activeDoc();
   if(!doc) return;
-  if(file.size > MAX_FILE_BYTES){ toast("100MBを超えるファイルは挿入できません"); return; }
+  if(file.size > MAX_FILE_BYTES){ toast("1GBを超えるファイルは挿入できません"); return; }
   showOverlay("ファイルを挿入しています…");
   try{
     const buf = await file.arrayBuffer();
@@ -6203,7 +6278,7 @@ async function buildPdfBytes(progressLabel){
   return await buildPdfBytesFor(activeDoc(), progressLabel);
 }
 /* progressLabel === null: nothing is shown on the screen (the info panel measures the size this way) */
-async function buildPdfBytesFor(doc, progressLabel){
+async function buildPdfBytesFor(doc, progressLabel, opts){
   if(!doc || doc.pages.length === 0) return null;
   const say = function(t){ if(progressLabel !== null) el.overlayText.textContent = t; };
   const out = await PDFLib.PDFDocument.create();
@@ -6272,6 +6347,7 @@ async function buildPdfBytesFor(doc, progressLabel){
     }
   }
   const built = await out.save({ useObjectStreams: true });
+  if(opts && opts.skipProtection) return built;     // the compressor re-applies the protection itself, after compressing
   return await applyProtectionToOutput(built, Array.from(doc.sources.values()));
 }
 
@@ -8020,6 +8096,1760 @@ async function saveDoc(){
     hideOverlay();
   }
 }
+
+/* ---- JPEG decoder (for CMYK JPEG images only) ----
+   jpeg-js 0.4.4, decoder part — Copyright (c) 2014, Eugene Ware, BSD-3-Clause; derived from pdf.js (Apache-2.0, 2011 notmasteryet / Mozilla). Redistribution notice: see https://github.com/jpeg-js/jpeg-js/blob/master/LICENSE */
+const compJpegImage = (function(){
+var JpegImage = (function jpegImage() {
+  "use strict";
+  var dctZigZag = new Int32Array([
+     0,
+     1,  8,
+    16,  9,  2,
+     3, 10, 17, 24,
+    32, 25, 18, 11, 4,
+     5, 12, 19, 26, 33, 40,
+    48, 41, 34, 27, 20, 13,  6,
+     7, 14, 21, 28, 35, 42, 49, 56,
+    57, 50, 43, 36, 29, 22, 15,
+    23, 30, 37, 44, 51, 58,
+    59, 52, 45, 38, 31,
+    39, 46, 53, 60,
+    61, 54, 47,
+    55, 62,
+    63
+  ]);
+
+  var dctCos1  =  4017   // cos(pi/16)
+  var dctSin1  =   799   // sin(pi/16)
+  var dctCos3  =  3406   // cos(3*pi/16)
+  var dctSin3  =  2276   // sin(3*pi/16)
+  var dctCos6  =  1567   // cos(6*pi/16)
+  var dctSin6  =  3784   // sin(6*pi/16)
+  var dctSqrt2 =  5793   // sqrt(2)
+  var dctSqrt1d2 = 2896  // sqrt(2) / 2
+
+  function constructor() {
+  }
+
+  function buildHuffmanTable(codeLengths, values) {
+    var k = 0, code = [], i, j, length = 16;
+    while (length > 0 && !codeLengths[length - 1])
+      length--;
+    code.push({children: [], index: 0});
+    var p = code[0], q;
+    for (i = 0; i < length; i++) {
+      for (j = 0; j < codeLengths[i]; j++) {
+        p = code.pop();
+        p.children[p.index] = values[k];
+        while (p.index > 0) {
+          if (code.length === 0)
+            throw new Error('Could not recreate Huffman Table');
+          p = code.pop();
+        }
+        p.index++;
+        code.push(p);
+        while (code.length <= i) {
+          code.push(q = {children: [], index: 0});
+          p.children[p.index] = q.children;
+          p = q;
+        }
+        k++;
+      }
+      if (i + 1 < length) {
+        // p here points to last code
+        code.push(q = {children: [], index: 0});
+        p.children[p.index] = q.children;
+        p = q;
+      }
+    }
+    return code[0].children;
+  }
+
+  function decodeScan(data, offset,
+                      frame, components, resetInterval,
+                      spectralStart, spectralEnd,
+                      successivePrev, successive, opts) {
+    var precision = frame.precision;
+    var samplesPerLine = frame.samplesPerLine;
+    var scanLines = frame.scanLines;
+    var mcusPerLine = frame.mcusPerLine;
+    var progressive = frame.progressive;
+    var maxH = frame.maxH, maxV = frame.maxV;
+
+    var startOffset = offset, bitsData = 0, bitsCount = 0;
+    function readBit() {
+      if (bitsCount > 0) {
+        bitsCount--;
+        return (bitsData >> bitsCount) & 1;
+      }
+      bitsData = data[offset++];
+      if (bitsData == 0xFF) {
+        var nextByte = data[offset++];
+        if (nextByte) {
+          throw new Error("unexpected marker: " + ((bitsData << 8) | nextByte).toString(16));
+        }
+        // unstuff 0
+      }
+      bitsCount = 7;
+      return bitsData >>> 7;
+    }
+    function decodeHuffman(tree) {
+      var node = tree, bit;
+      while ((bit = readBit()) !== null) {
+        node = node[bit];
+        if (typeof node === 'number')
+          return node;
+        if (typeof node !== 'object')
+          throw new Error("invalid huffman sequence");
+      }
+      return null;
+    }
+    function receive(length) {
+      var n = 0;
+      while (length > 0) {
+        var bit = readBit();
+        if (bit === null) return;
+        n = (n << 1) | bit;
+        length--;
+      }
+      return n;
+    }
+    function receiveAndExtend(length) {
+      var n = receive(length);
+      if (n >= 1 << (length - 1))
+        return n;
+      return n + (-1 << length) + 1;
+    }
+    function decodeBaseline(component, zz) {
+      var t = decodeHuffman(component.huffmanTableDC);
+      var diff = t === 0 ? 0 : receiveAndExtend(t);
+      zz[0]= (component.pred += diff);
+      var k = 1;
+      while (k < 64) {
+        var rs = decodeHuffman(component.huffmanTableAC);
+        var s = rs & 15, r = rs >> 4;
+        if (s === 0) {
+          if (r < 15)
+            break;
+          k += 16;
+          continue;
+        }
+        k += r;
+        var z = dctZigZag[k];
+        zz[z] = receiveAndExtend(s);
+        k++;
+      }
+    }
+    function decodeDCFirst(component, zz) {
+      var t = decodeHuffman(component.huffmanTableDC);
+      var diff = t === 0 ? 0 : (receiveAndExtend(t) << successive);
+      zz[0] = (component.pred += diff);
+    }
+    function decodeDCSuccessive(component, zz) {
+      zz[0] |= readBit() << successive;
+    }
+    var eobrun = 0;
+    function decodeACFirst(component, zz) {
+      if (eobrun > 0) {
+        eobrun--;
+        return;
+      }
+      var k = spectralStart, e = spectralEnd;
+      while (k <= e) {
+        var rs = decodeHuffman(component.huffmanTableAC);
+        var s = rs & 15, r = rs >> 4;
+        if (s === 0) {
+          if (r < 15) {
+            eobrun = receive(r) + (1 << r) - 1;
+            break;
+          }
+          k += 16;
+          continue;
+        }
+        k += r;
+        var z = dctZigZag[k];
+        zz[z] = receiveAndExtend(s) * (1 << successive);
+        k++;
+      }
+    }
+    var successiveACState = 0, successiveACNextValue;
+    function decodeACSuccessive(component, zz) {
+      var k = spectralStart, e = spectralEnd, r = 0;
+      while (k <= e) {
+        var z = dctZigZag[k];
+        var direction = zz[z] < 0 ? -1 : 1;
+        switch (successiveACState) {
+        case 0: // initial state
+          var rs = decodeHuffman(component.huffmanTableAC);
+          var s = rs & 15, r = rs >> 4;
+          if (s === 0) {
+            if (r < 15) {
+              eobrun = receive(r) + (1 << r);
+              successiveACState = 4;
+            } else {
+              r = 16;
+              successiveACState = 1;
+            }
+          } else {
+            if (s !== 1)
+              throw new Error("invalid ACn encoding");
+            successiveACNextValue = receiveAndExtend(s);
+            successiveACState = r ? 2 : 3;
+          }
+          continue;
+        case 1: // skipping r zero items
+        case 2:
+          if (zz[z])
+            zz[z] += (readBit() << successive) * direction;
+          else {
+            r--;
+            if (r === 0)
+              successiveACState = successiveACState == 2 ? 3 : 0;
+          }
+          break;
+        case 3: // set value for a zero item
+          if (zz[z])
+            zz[z] += (readBit() << successive) * direction;
+          else {
+            zz[z] = successiveACNextValue << successive;
+            successiveACState = 0;
+          }
+          break;
+        case 4: // eob
+          if (zz[z])
+            zz[z] += (readBit() << successive) * direction;
+          break;
+        }
+        k++;
+      }
+      if (successiveACState === 4) {
+        eobrun--;
+        if (eobrun === 0)
+          successiveACState = 0;
+      }
+    }
+    function decodeMcu(component, decode, mcu, row, col) {
+      var mcuRow = (mcu / mcusPerLine) | 0;
+      var mcuCol = mcu % mcusPerLine;
+      var blockRow = mcuRow * component.v + row;
+      var blockCol = mcuCol * component.h + col;
+      // If the block is missing and we're in tolerant mode, just skip it.
+      if (component.blocks[blockRow] === undefined && opts.tolerantDecoding)
+        return;
+      decode(component, component.blocks[blockRow][blockCol]);
+    }
+    function decodeBlock(component, decode, mcu) {
+      var blockRow = (mcu / component.blocksPerLine) | 0;
+      var blockCol = mcu % component.blocksPerLine;
+      // If the block is missing and we're in tolerant mode, just skip it.
+      if (component.blocks[blockRow] === undefined && opts.tolerantDecoding)
+        return;
+      decode(component, component.blocks[blockRow][blockCol]);
+    }
+
+    var componentsLength = components.length;
+    var component, i, j, k, n;
+    var decodeFn;
+    if (progressive) {
+      if (spectralStart === 0)
+        decodeFn = successivePrev === 0 ? decodeDCFirst : decodeDCSuccessive;
+      else
+        decodeFn = successivePrev === 0 ? decodeACFirst : decodeACSuccessive;
+    } else {
+      decodeFn = decodeBaseline;
+    }
+
+    var mcu = 0, marker;
+    var mcuExpected;
+    if (componentsLength == 1) {
+      mcuExpected = components[0].blocksPerLine * components[0].blocksPerColumn;
+    } else {
+      mcuExpected = mcusPerLine * frame.mcusPerColumn;
+    }
+    if (!resetInterval) resetInterval = mcuExpected;
+
+    var h, v;
+    while (mcu < mcuExpected) {
+      // reset interval stuff
+      for (i = 0; i < componentsLength; i++)
+        components[i].pred = 0;
+      eobrun = 0;
+
+      if (componentsLength == 1) {
+        component = components[0];
+        for (n = 0; n < resetInterval; n++) {
+          decodeBlock(component, decodeFn, mcu);
+          mcu++;
+        }
+      } else {
+        for (n = 0; n < resetInterval; n++) {
+          for (i = 0; i < componentsLength; i++) {
+            component = components[i];
+            h = component.h;
+            v = component.v;
+            for (j = 0; j < v; j++) {
+              for (k = 0; k < h; k++) {
+                decodeMcu(component, decodeFn, mcu, j, k);
+              }
+            }
+          }
+          mcu++;
+
+          // If we've reached our expected MCU's, stop decoding
+          if (mcu === mcuExpected) break;
+        }
+      }
+
+      if (mcu === mcuExpected) {
+        // Skip trailing bytes at the end of the scan - until we reach the next marker
+        do {
+          if (data[offset] === 0xFF) {
+            if (data[offset + 1] !== 0x00) {
+              break;
+            }
+          }
+          offset += 1;
+        } while (offset < data.length - 2);
+      }
+
+      // find marker
+      bitsCount = 0;
+      marker = (data[offset] << 8) | data[offset + 1];
+      if (marker < 0xFF00) {
+        throw new Error("marker was not found");
+      }
+
+      if (marker >= 0xFFD0 && marker <= 0xFFD7) { // RSTx
+        offset += 2;
+      }
+      else
+        break;
+    }
+
+    return offset - startOffset;
+  }
+
+  function buildComponentData(frame, component) {
+    var lines = [];
+    var blocksPerLine = component.blocksPerLine;
+    var blocksPerColumn = component.blocksPerColumn;
+    var samplesPerLine = blocksPerLine << 3;
+    // Only 1 used per invocation of this function and garbage collected after invocation, so no need to account for its memory footprint.
+    var R = new Int32Array(64), r = new Uint8Array(64);
+
+    // A port of poppler's IDCT method which in turn is taken from:
+    //   Christoph Loeffler, Adriaan Ligtenberg, George S. Moschytz,
+    //   "Practical Fast 1-D DCT Algorithms with 11 Multiplications",
+    //   IEEE Intl. Conf. on Acoustics, Speech & Signal Processing, 1989,
+    //   988-991.
+    function quantizeAndInverse(zz, dataOut, dataIn) {
+      var qt = component.quantizationTable;
+      var v0, v1, v2, v3, v4, v5, v6, v7, t;
+      var p = dataIn;
+      var i;
+
+      // dequant
+      for (i = 0; i < 64; i++)
+        p[i] = zz[i] * qt[i];
+
+      // inverse DCT on rows
+      for (i = 0; i < 8; ++i) {
+        var row = 8 * i;
+
+        // check for all-zero AC coefficients
+        if (p[1 + row] == 0 && p[2 + row] == 0 && p[3 + row] == 0 &&
+            p[4 + row] == 0 && p[5 + row] == 0 && p[6 + row] == 0 &&
+            p[7 + row] == 0) {
+          t = (dctSqrt2 * p[0 + row] + 512) >> 10;
+          p[0 + row] = t;
+          p[1 + row] = t;
+          p[2 + row] = t;
+          p[3 + row] = t;
+          p[4 + row] = t;
+          p[5 + row] = t;
+          p[6 + row] = t;
+          p[7 + row] = t;
+          continue;
+        }
+
+        // stage 4
+        v0 = (dctSqrt2 * p[0 + row] + 128) >> 8;
+        v1 = (dctSqrt2 * p[4 + row] + 128) >> 8;
+        v2 = p[2 + row];
+        v3 = p[6 + row];
+        v4 = (dctSqrt1d2 * (p[1 + row] - p[7 + row]) + 128) >> 8;
+        v7 = (dctSqrt1d2 * (p[1 + row] + p[7 + row]) + 128) >> 8;
+        v5 = p[3 + row] << 4;
+        v6 = p[5 + row] << 4;
+
+        // stage 3
+        t = (v0 - v1+ 1) >> 1;
+        v0 = (v0 + v1 + 1) >> 1;
+        v1 = t;
+        t = (v2 * dctSin6 + v3 * dctCos6 + 128) >> 8;
+        v2 = (v2 * dctCos6 - v3 * dctSin6 + 128) >> 8;
+        v3 = t;
+        t = (v4 - v6 + 1) >> 1;
+        v4 = (v4 + v6 + 1) >> 1;
+        v6 = t;
+        t = (v7 + v5 + 1) >> 1;
+        v5 = (v7 - v5 + 1) >> 1;
+        v7 = t;
+
+        // stage 2
+        t = (v0 - v3 + 1) >> 1;
+        v0 = (v0 + v3 + 1) >> 1;
+        v3 = t;
+        t = (v1 - v2 + 1) >> 1;
+        v1 = (v1 + v2 + 1) >> 1;
+        v2 = t;
+        t = (v4 * dctSin3 + v7 * dctCos3 + 2048) >> 12;
+        v4 = (v4 * dctCos3 - v7 * dctSin3 + 2048) >> 12;
+        v7 = t;
+        t = (v5 * dctSin1 + v6 * dctCos1 + 2048) >> 12;
+        v5 = (v5 * dctCos1 - v6 * dctSin1 + 2048) >> 12;
+        v6 = t;
+
+        // stage 1
+        p[0 + row] = v0 + v7;
+        p[7 + row] = v0 - v7;
+        p[1 + row] = v1 + v6;
+        p[6 + row] = v1 - v6;
+        p[2 + row] = v2 + v5;
+        p[5 + row] = v2 - v5;
+        p[3 + row] = v3 + v4;
+        p[4 + row] = v3 - v4;
+      }
+
+      // inverse DCT on columns
+      for (i = 0; i < 8; ++i) {
+        var col = i;
+
+        // check for all-zero AC coefficients
+        if (p[1*8 + col] == 0 && p[2*8 + col] == 0 && p[3*8 + col] == 0 &&
+            p[4*8 + col] == 0 && p[5*8 + col] == 0 && p[6*8 + col] == 0 &&
+            p[7*8 + col] == 0) {
+          t = (dctSqrt2 * dataIn[i+0] + 8192) >> 14;
+          p[0*8 + col] = t;
+          p[1*8 + col] = t;
+          p[2*8 + col] = t;
+          p[3*8 + col] = t;
+          p[4*8 + col] = t;
+          p[5*8 + col] = t;
+          p[6*8 + col] = t;
+          p[7*8 + col] = t;
+          continue;
+        }
+
+        // stage 4
+        v0 = (dctSqrt2 * p[0*8 + col] + 2048) >> 12;
+        v1 = (dctSqrt2 * p[4*8 + col] + 2048) >> 12;
+        v2 = p[2*8 + col];
+        v3 = p[6*8 + col];
+        v4 = (dctSqrt1d2 * (p[1*8 + col] - p[7*8 + col]) + 2048) >> 12;
+        v7 = (dctSqrt1d2 * (p[1*8 + col] + p[7*8 + col]) + 2048) >> 12;
+        v5 = p[3*8 + col];
+        v6 = p[5*8 + col];
+
+        // stage 3
+        t = (v0 - v1 + 1) >> 1;
+        v0 = (v0 + v1 + 1) >> 1;
+        v1 = t;
+        t = (v2 * dctSin6 + v3 * dctCos6 + 2048) >> 12;
+        v2 = (v2 * dctCos6 - v3 * dctSin6 + 2048) >> 12;
+        v3 = t;
+        t = (v4 - v6 + 1) >> 1;
+        v4 = (v4 + v6 + 1) >> 1;
+        v6 = t;
+        t = (v7 + v5 + 1) >> 1;
+        v5 = (v7 - v5 + 1) >> 1;
+        v7 = t;
+
+        // stage 2
+        t = (v0 - v3 + 1) >> 1;
+        v0 = (v0 + v3 + 1) >> 1;
+        v3 = t;
+        t = (v1 - v2 + 1) >> 1;
+        v1 = (v1 + v2 + 1) >> 1;
+        v2 = t;
+        t = (v4 * dctSin3 + v7 * dctCos3 + 2048) >> 12;
+        v4 = (v4 * dctCos3 - v7 * dctSin3 + 2048) >> 12;
+        v7 = t;
+        t = (v5 * dctSin1 + v6 * dctCos1 + 2048) >> 12;
+        v5 = (v5 * dctCos1 - v6 * dctSin1 + 2048) >> 12;
+        v6 = t;
+
+        // stage 1
+        p[0*8 + col] = v0 + v7;
+        p[7*8 + col] = v0 - v7;
+        p[1*8 + col] = v1 + v6;
+        p[6*8 + col] = v1 - v6;
+        p[2*8 + col] = v2 + v5;
+        p[5*8 + col] = v2 - v5;
+        p[3*8 + col] = v3 + v4;
+        p[4*8 + col] = v3 - v4;
+      }
+
+      // convert to 8-bit integers
+      for (i = 0; i < 64; ++i) {
+        var sample = 128 + ((p[i] + 8) >> 4);
+        dataOut[i] = sample < 0 ? 0 : sample > 0xFF ? 0xFF : sample;
+      }
+    }
+
+    requestMemoryAllocation(samplesPerLine * blocksPerColumn * 8);
+
+    var i, j;
+    for (var blockRow = 0; blockRow < blocksPerColumn; blockRow++) {
+      var scanLine = blockRow << 3;
+      for (i = 0; i < 8; i++)
+        lines.push(new Uint8Array(samplesPerLine));
+      for (var blockCol = 0; blockCol < blocksPerLine; blockCol++) {
+        quantizeAndInverse(component.blocks[blockRow][blockCol], r, R);
+
+        var offset = 0, sample = blockCol << 3;
+        for (j = 0; j < 8; j++) {
+          var line = lines[scanLine + j];
+          for (i = 0; i < 8; i++)
+            line[sample + i] = r[offset++];
+        }
+      }
+    }
+    return lines;
+  }
+
+  function clampTo8bit(a) {
+    return a < 0 ? 0 : a > 255 ? 255 : a;
+  }
+
+  constructor.prototype = {
+    load: function load(path) {
+      var xhr = new XMLHttpRequest();
+      xhr.open("GET", path, true);
+      xhr.responseType = "arraybuffer";
+      xhr.onload = (function() {
+        // TODO catch parse error
+        var data = new Uint8Array(xhr.response || xhr.mozResponseArrayBuffer);
+        this.parse(data);
+        if (this.onload)
+          this.onload();
+      }).bind(this);
+      xhr.send(null);
+    },
+    parse: function parse(data) {
+      var maxResolutionInPixels = this.opts.maxResolutionInMP * 1000 * 1000;
+      var offset = 0, length = data.length;
+      function readUint16() {
+        var value = (data[offset] << 8) | data[offset + 1];
+        offset += 2;
+        return value;
+      }
+      function readDataBlock() {
+        var length = readUint16();
+        var array = data.subarray(offset, offset + length - 2);
+        offset += array.length;
+        return array;
+      }
+      function prepareComponents(frame) {
+        // According to the JPEG standard, the sampling factor must be between 1 and 4
+        // See https://github.com/libjpeg-turbo/libjpeg-turbo/blob/9abeff46d87bd201a952e276f3e4339556a403a3/libjpeg.txt#L1138-L1146
+        var maxH = 1, maxV = 1;
+        var component, componentId;
+        for (componentId in frame.components) {
+          if (frame.components.hasOwnProperty(componentId)) {
+            component = frame.components[componentId];
+            if (maxH < component.h) maxH = component.h;
+            if (maxV < component.v) maxV = component.v;
+          }
+        }
+        var mcusPerLine = Math.ceil(frame.samplesPerLine / 8 / maxH);
+        var mcusPerColumn = Math.ceil(frame.scanLines / 8 / maxV);
+        for (componentId in frame.components) {
+          if (frame.components.hasOwnProperty(componentId)) {
+            component = frame.components[componentId];
+            var blocksPerLine = Math.ceil(Math.ceil(frame.samplesPerLine / 8) * component.h / maxH);
+            var blocksPerColumn = Math.ceil(Math.ceil(frame.scanLines  / 8) * component.v / maxV);
+            var blocksPerLineForMcu = mcusPerLine * component.h;
+            var blocksPerColumnForMcu = mcusPerColumn * component.v;
+            var blocksToAllocate = blocksPerColumnForMcu * blocksPerLineForMcu;
+            var blocks = [];
+
+            // Each block is a Int32Array of length 64 (4 x 64 = 256 bytes)
+            requestMemoryAllocation(blocksToAllocate * 256);
+
+            for (var i = 0; i < blocksPerColumnForMcu; i++) {
+              var row = [];
+              for (var j = 0; j < blocksPerLineForMcu; j++)
+                row.push(new Int32Array(64));
+              blocks.push(row);
+            }
+            component.blocksPerLine = blocksPerLine;
+            component.blocksPerColumn = blocksPerColumn;
+            component.blocks = blocks;
+          }
+        }
+        frame.maxH = maxH;
+        frame.maxV = maxV;
+        frame.mcusPerLine = mcusPerLine;
+        frame.mcusPerColumn = mcusPerColumn;
+      }
+      var jfif = null;
+      var adobe = null;
+      var pixels = null;
+      var frame, resetInterval;
+      var quantizationTables = [], frames = [];
+      var huffmanTablesAC = [], huffmanTablesDC = [];
+      var fileMarker = readUint16();
+      var malformedDataOffset = -1;
+      this.comments = [];
+      if (fileMarker != 0xFFD8) { // SOI (Start of Image)
+        throw new Error("SOI not found");
+      }
+
+      fileMarker = readUint16();
+      while (fileMarker != 0xFFD9) { // EOI (End of image)
+        var i, j, l;
+        switch(fileMarker) {
+          case 0xFF00: break;
+          case 0xFFE0: // APP0 (Application Specific)
+          case 0xFFE1: // APP1
+          case 0xFFE2: // APP2
+          case 0xFFE3: // APP3
+          case 0xFFE4: // APP4
+          case 0xFFE5: // APP5
+          case 0xFFE6: // APP6
+          case 0xFFE7: // APP7
+          case 0xFFE8: // APP8
+          case 0xFFE9: // APP9
+          case 0xFFEA: // APP10
+          case 0xFFEB: // APP11
+          case 0xFFEC: // APP12
+          case 0xFFED: // APP13
+          case 0xFFEE: // APP14
+          case 0xFFEF: // APP15
+          case 0xFFFE: // COM (Comment)
+            var appData = readDataBlock();
+
+            if (fileMarker === 0xFFFE) {
+              var comment = String.fromCharCode.apply(null, appData);
+              this.comments.push(comment);
+            }
+
+            if (fileMarker === 0xFFE0) {
+              if (appData[0] === 0x4A && appData[1] === 0x46 && appData[2] === 0x49 &&
+                appData[3] === 0x46 && appData[4] === 0) { // 'JFIF\x00'
+                jfif = {
+                  version: { major: appData[5], minor: appData[6] },
+                  densityUnits: appData[7],
+                  xDensity: (appData[8] << 8) | appData[9],
+                  yDensity: (appData[10] << 8) | appData[11],
+                  thumbWidth: appData[12],
+                  thumbHeight: appData[13],
+                  thumbData: appData.subarray(14, 14 + 3 * appData[12] * appData[13])
+                };
+              }
+            }
+            // TODO APP1 - Exif
+            if (fileMarker === 0xFFE1) {
+              if (appData[0] === 0x45 &&
+                appData[1] === 0x78 &&
+                appData[2] === 0x69 &&
+                appData[3] === 0x66 &&
+                appData[4] === 0) { // 'EXIF\x00'
+                this.exifBuffer = appData.subarray(5, appData.length);
+              }
+            }
+
+            if (fileMarker === 0xFFEE) {
+              if (appData[0] === 0x41 && appData[1] === 0x64 && appData[2] === 0x6F &&
+                appData[3] === 0x62 && appData[4] === 0x65 && appData[5] === 0) { // 'Adobe\x00'
+                adobe = {
+                  version: appData[6],
+                  flags0: (appData[7] << 8) | appData[8],
+                  flags1: (appData[9] << 8) | appData[10],
+                  transformCode: appData[11]
+                };
+              }
+            }
+            break;
+
+          case 0xFFDB: // DQT (Define Quantization Tables)
+            var quantizationTablesLength = readUint16();
+            var quantizationTablesEnd = quantizationTablesLength + offset - 2;
+            while (offset < quantizationTablesEnd) {
+              var quantizationTableSpec = data[offset++];
+              requestMemoryAllocation(64 * 4);
+              var tableData = new Int32Array(64);
+              if ((quantizationTableSpec >> 4) === 0) { // 8 bit values
+                for (j = 0; j < 64; j++) {
+                  var z = dctZigZag[j];
+                  tableData[z] = data[offset++];
+                }
+              } else if ((quantizationTableSpec >> 4) === 1) { //16 bit
+                for (j = 0; j < 64; j++) {
+                  var z = dctZigZag[j];
+                  tableData[z] = readUint16();
+                }
+              } else
+                throw new Error("DQT: invalid table spec");
+              quantizationTables[quantizationTableSpec & 15] = tableData;
+            }
+            break;
+
+          case 0xFFC0: // SOF0 (Start of Frame, Baseline DCT)
+          case 0xFFC1: // SOF1 (Start of Frame, Extended DCT)
+          case 0xFFC2: // SOF2 (Start of Frame, Progressive DCT)
+            readUint16(); // skip data length
+            frame = {};
+            frame.extended = (fileMarker === 0xFFC1);
+            frame.progressive = (fileMarker === 0xFFC2);
+            frame.precision = data[offset++];
+            frame.scanLines = readUint16();
+            frame.samplesPerLine = readUint16();
+            frame.components = {};
+            frame.componentsOrder = [];
+
+            var pixelsInFrame = frame.scanLines * frame.samplesPerLine;
+            if (pixelsInFrame > maxResolutionInPixels) {
+              var exceededAmount = Math.ceil((pixelsInFrame - maxResolutionInPixels) / 1e6);
+              throw new Error(`maxResolutionInMP limit exceeded by ${exceededAmount}MP`);
+            }
+
+            var componentsCount = data[offset++], componentId;
+            var maxH = 0, maxV = 0;
+            for (i = 0; i < componentsCount; i++) {
+              componentId = data[offset];
+              var h = data[offset + 1] >> 4;
+              var v = data[offset + 1] & 15;
+              var qId = data[offset + 2];
+
+              if ( h <= 0 || v <= 0 ) {
+                throw new Error('Invalid sampling factor, expected values above 0');
+              }
+
+              frame.componentsOrder.push(componentId);
+              frame.components[componentId] = {
+                h: h,
+                v: v,
+                quantizationIdx: qId
+              };
+              offset += 3;
+            }
+            prepareComponents(frame);
+            frames.push(frame);
+            break;
+
+          case 0xFFC4: // DHT (Define Huffman Tables)
+            var huffmanLength = readUint16();
+            for (i = 2; i < huffmanLength;) {
+              var huffmanTableSpec = data[offset++];
+              var codeLengths = new Uint8Array(16);
+              var codeLengthSum = 0;
+              for (j = 0; j < 16; j++, offset++) {
+                codeLengthSum += (codeLengths[j] = data[offset]);
+              }
+              requestMemoryAllocation(16 + codeLengthSum);
+              var huffmanValues = new Uint8Array(codeLengthSum);
+              for (j = 0; j < codeLengthSum; j++, offset++)
+                huffmanValues[j] = data[offset];
+              i += 17 + codeLengthSum;
+
+              ((huffmanTableSpec >> 4) === 0 ?
+                huffmanTablesDC : huffmanTablesAC)[huffmanTableSpec & 15] =
+                buildHuffmanTable(codeLengths, huffmanValues);
+            }
+            break;
+
+          case 0xFFDD: // DRI (Define Restart Interval)
+            readUint16(); // skip data length
+            resetInterval = readUint16();
+            break;
+
+          case 0xFFDC: // Number of Lines marker
+            readUint16() // skip data length
+            readUint16() // Ignore this data since it represents the image height
+            break;
+            
+          case 0xFFDA: // SOS (Start of Scan)
+            var scanLength = readUint16();
+            var selectorsCount = data[offset++];
+            var components = [], component;
+            for (i = 0; i < selectorsCount; i++) {
+              component = frame.components[data[offset++]];
+              var tableSpec = data[offset++];
+              component.huffmanTableDC = huffmanTablesDC[tableSpec >> 4];
+              component.huffmanTableAC = huffmanTablesAC[tableSpec & 15];
+              components.push(component);
+            }
+            var spectralStart = data[offset++];
+            var spectralEnd = data[offset++];
+            var successiveApproximation = data[offset++];
+            var processed = decodeScan(data, offset,
+              frame, components, resetInterval,
+              spectralStart, spectralEnd,
+              successiveApproximation >> 4, successiveApproximation & 15, this.opts);
+            offset += processed;
+            break;
+
+          case 0xFFFF: // Fill bytes
+            if (data[offset] !== 0xFF) { // Avoid skipping a valid marker.
+              offset--;
+            }
+            break;
+          default:
+            if (data[offset - 3] == 0xFF &&
+                data[offset - 2] >= 0xC0 && data[offset - 2] <= 0xFE) {
+              // could be incorrect encoding -- last 0xFF byte of the previous
+              // block was eaten by the encoder
+              offset -= 3;
+              break;
+            }
+            else if (fileMarker === 0xE0 || fileMarker == 0xE1) {
+              // Recover from malformed APP1 markers popular in some phone models.
+              // See https://github.com/eugeneware/jpeg-js/issues/82
+              if (malformedDataOffset !== -1) {
+                throw new Error(`first unknown JPEG marker at offset ${malformedDataOffset.toString(16)}, second unknown JPEG marker ${fileMarker.toString(16)} at offset ${(offset - 1).toString(16)}`);
+              }
+              malformedDataOffset = offset - 1;
+              const nextOffset = readUint16();
+              if (data[offset + nextOffset - 2] === 0xFF) {
+                offset += nextOffset - 2;
+                break;
+              }
+            }
+            throw new Error("unknown JPEG marker " + fileMarker.toString(16));
+        }
+        fileMarker = readUint16();
+      }
+      if (frames.length != 1)
+        throw new Error("only single frame JPEGs supported");
+
+      // set each frame's components quantization table
+      for (var i = 0; i < frames.length; i++) {
+        var cp = frames[i].components;
+        for (var j in cp) {
+          cp[j].quantizationTable = quantizationTables[cp[j].quantizationIdx];
+          delete cp[j].quantizationIdx;
+        }
+      }
+
+      this.width = frame.samplesPerLine;
+      this.height = frame.scanLines;
+      this.jfif = jfif;
+      this.adobe = adobe;
+      this.components = [];
+      for (var i = 0; i < frame.componentsOrder.length; i++) {
+        var component = frame.components[frame.componentsOrder[i]];
+        this.components.push({
+          lines: buildComponentData(frame, component),
+          scaleX: component.h / frame.maxH,
+          scaleY: component.v / frame.maxV
+        });
+      }
+    },
+    getData: function getData(width, height) {
+      var scaleX = this.width / width, scaleY = this.height / height;
+
+      var component1, component2, component3, component4;
+      var component1Line, component2Line, component3Line, component4Line;
+      var x, y;
+      var offset = 0;
+      var Y, Cb, Cr, K, C, M, Ye, R, G, B;
+      var colorTransform;
+      var dataLength = width * height * this.components.length;
+      requestMemoryAllocation(dataLength);
+      var data = new Uint8Array(dataLength);
+      switch (this.components.length) {
+        case 1:
+          component1 = this.components[0];
+          for (y = 0; y < height; y++) {
+            component1Line = component1.lines[0 | (y * component1.scaleY * scaleY)];
+            for (x = 0; x < width; x++) {
+              Y = component1Line[0 | (x * component1.scaleX * scaleX)];
+
+              data[offset++] = Y;
+            }
+          }
+          break;
+        case 2:
+          // PDF might compress two component data in custom colorspace
+          component1 = this.components[0];
+          component2 = this.components[1];
+          for (y = 0; y < height; y++) {
+            component1Line = component1.lines[0 | (y * component1.scaleY * scaleY)];
+            component2Line = component2.lines[0 | (y * component2.scaleY * scaleY)];
+            for (x = 0; x < width; x++) {
+              Y = component1Line[0 | (x * component1.scaleX * scaleX)];
+              data[offset++] = Y;
+              Y = component2Line[0 | (x * component2.scaleX * scaleX)];
+              data[offset++] = Y;
+            }
+          }
+          break;
+        case 3:
+          // The default transform for three components is true
+          colorTransform = true;
+          // The adobe transform marker overrides any previous setting
+          if (this.adobe && this.adobe.transformCode)
+            colorTransform = true;
+          else if (typeof this.opts.colorTransform !== 'undefined')
+            colorTransform = !!this.opts.colorTransform;
+
+          component1 = this.components[0];
+          component2 = this.components[1];
+          component3 = this.components[2];
+          for (y = 0; y < height; y++) {
+            component1Line = component1.lines[0 | (y * component1.scaleY * scaleY)];
+            component2Line = component2.lines[0 | (y * component2.scaleY * scaleY)];
+            component3Line = component3.lines[0 | (y * component3.scaleY * scaleY)];
+            for (x = 0; x < width; x++) {
+              if (!colorTransform) {
+                R = component1Line[0 | (x * component1.scaleX * scaleX)];
+                G = component2Line[0 | (x * component2.scaleX * scaleX)];
+                B = component3Line[0 | (x * component3.scaleX * scaleX)];
+              } else {
+                Y = component1Line[0 | (x * component1.scaleX * scaleX)];
+                Cb = component2Line[0 | (x * component2.scaleX * scaleX)];
+                Cr = component3Line[0 | (x * component3.scaleX * scaleX)];
+
+                R = clampTo8bit(Y + 1.402 * (Cr - 128));
+                G = clampTo8bit(Y - 0.3441363 * (Cb - 128) - 0.71413636 * (Cr - 128));
+                B = clampTo8bit(Y + 1.772 * (Cb - 128));
+              }
+
+              data[offset++] = R;
+              data[offset++] = G;
+              data[offset++] = B;
+            }
+          }
+          break;
+        case 4:
+          if (!this.adobe)
+            throw new Error('Unsupported color mode (4 components)');
+          // The default transform for four components is false
+          colorTransform = false;
+          // The adobe transform marker overrides any previous setting
+          if (this.adobe && this.adobe.transformCode)
+            colorTransform = true;
+          else if (typeof this.opts.colorTransform !== 'undefined')
+            colorTransform = !!this.opts.colorTransform;
+
+          component1 = this.components[0];
+          component2 = this.components[1];
+          component3 = this.components[2];
+          component4 = this.components[3];
+          for (y = 0; y < height; y++) {
+            component1Line = component1.lines[0 | (y * component1.scaleY * scaleY)];
+            component2Line = component2.lines[0 | (y * component2.scaleY * scaleY)];
+            component3Line = component3.lines[0 | (y * component3.scaleY * scaleY)];
+            component4Line = component4.lines[0 | (y * component4.scaleY * scaleY)];
+            for (x = 0; x < width; x++) {
+              if (!colorTransform) {
+                C = component1Line[0 | (x * component1.scaleX * scaleX)];
+                M = component2Line[0 | (x * component2.scaleX * scaleX)];
+                Ye = component3Line[0 | (x * component3.scaleX * scaleX)];
+                K = component4Line[0 | (x * component4.scaleX * scaleX)];
+              } else {
+                Y = component1Line[0 | (x * component1.scaleX * scaleX)];
+                Cb = component2Line[0 | (x * component2.scaleX * scaleX)];
+                Cr = component3Line[0 | (x * component3.scaleX * scaleX)];
+                K = component4Line[0 | (x * component4.scaleX * scaleX)];
+
+                C = 255 - clampTo8bit(Y + 1.402 * (Cr - 128));
+                M = 255 - clampTo8bit(Y - 0.3441363 * (Cb - 128) - 0.71413636 * (Cr - 128));
+                Ye = 255 - clampTo8bit(Y + 1.772 * (Cb - 128));
+              }
+              data[offset++] = 255-C;
+              data[offset++] = 255-M;
+              data[offset++] = 255-Ye;
+              data[offset++] = 255-K;
+            }
+          }
+          break;
+        default:
+          throw new Error('Unsupported color mode');
+      }
+      return data;
+    },
+    copyToImageData: function copyToImageData(imageData, formatAsRGBA) {
+      var width = imageData.width, height = imageData.height;
+      var imageDataArray = imageData.data;
+      var data = this.getData(width, height);
+      var i = 0, j = 0, x, y;
+      var Y, K, C, M, R, G, B;
+      switch (this.components.length) {
+        case 1:
+          for (y = 0; y < height; y++) {
+            for (x = 0; x < width; x++) {
+              Y = data[i++];
+
+              imageDataArray[j++] = Y;
+              imageDataArray[j++] = Y;
+              imageDataArray[j++] = Y;
+              if (formatAsRGBA) {
+                imageDataArray[j++] = 255;
+              }
+            }
+          }
+          break;
+        case 3:
+          for (y = 0; y < height; y++) {
+            for (x = 0; x < width; x++) {
+              R = data[i++];
+              G = data[i++];
+              B = data[i++];
+
+              imageDataArray[j++] = R;
+              imageDataArray[j++] = G;
+              imageDataArray[j++] = B;
+              if (formatAsRGBA) {
+                imageDataArray[j++] = 255;
+              }
+            }
+          }
+          break;
+        case 4:
+          for (y = 0; y < height; y++) {
+            for (x = 0; x < width; x++) {
+              C = data[i++];
+              M = data[i++];
+              Y = data[i++];
+              K = data[i++];
+
+              R = 255 - clampTo8bit(C * (1 - K / 255) + K);
+              G = 255 - clampTo8bit(M * (1 - K / 255) + K);
+              B = 255 - clampTo8bit(Y * (1 - K / 255) + K);
+
+              imageDataArray[j++] = R;
+              imageDataArray[j++] = G;
+              imageDataArray[j++] = B;
+              if (formatAsRGBA) {
+                imageDataArray[j++] = 255;
+              }
+            }
+          }
+          break;
+        default:
+          throw new Error('Unsupported color mode');
+      }
+    }
+  };
+
+
+  // We cap the amount of memory used by jpeg-js to avoid unexpected OOMs from untrusted content.
+  var totalBytesAllocated = 0;
+  var maxMemoryUsageBytes = 0;
+  function requestMemoryAllocation(increaseAmount = 0) {
+    var totalMemoryImpactBytes = totalBytesAllocated + increaseAmount;
+    if (totalMemoryImpactBytes > maxMemoryUsageBytes) {
+      var exceededAmount = Math.ceil((totalMemoryImpactBytes - maxMemoryUsageBytes) / 1024 / 1024);
+      throw new Error(`maxMemoryUsageInMB limit exceeded by at least ${exceededAmount}MB`);
+    }
+
+    totalBytesAllocated = totalMemoryImpactBytes;
+  }
+
+  constructor.resetMaxMemoryUsage = function (maxMemoryUsageBytes_) {
+    totalBytesAllocated = 0;
+    maxMemoryUsageBytes = maxMemoryUsageBytes_;
+  };
+
+  constructor.getBytesAllocated = function () {
+    return totalBytesAllocated;
+  };
+
+  constructor.requestMemoryAllocation = requestMemoryAllocation;
+
+  return constructor;
+})();
+
+return JpegImage;
+})();
+
+/* ============================================================
+   PDF compression
+   Only the IMAGES inside the PDF are rewritten (fewer pixels, JPEG); text, vector art and fonts are left untouched.
+   1. every image is found, and the size it is actually placed at on the page is measured from the page's content,
+      so "pixels per inch" is known (a 1200 ppi picture printed small is the usual reason for a huge PDF);
+   2. each image is shrunk to the target ppi and re-encoded (CMYK pictures become RGB, because browsers cannot write CMYK JPEG);
+   3. the result is shown next to the original with a slider, and only saved when the user says so.
+   ============================================================ */
+const COMP_PRESETS = {
+  high:   { label: "高品質", ppi: 220, q: 0.88 },
+  normal: { label: "標準",   ppi: 150, q: 0.78 },
+  small:  { label: "小さく", ppi: 100, q: 0.62 }
+};
+const COMP_MODE_KEY = "pdfEditorCompressMode";
+const COMP_TARGET_KEY = "pdfEditorCompressTarget";
+const COMP_CACHE_BUDGET = 700 * 1024 * 1024;   // decoded pixels kept between passes of a "target size" search
+
+function compSleep(){ return new Promise(function(r){ setTimeout(r, 0); }); }
+function compNumOf(o){ return (o && typeof o.asNumber === "function") ? o.asNumber() : null; }
+function compMul(M, C){
+  return [M[0]*C[0] + M[1]*C[2], M[0]*C[1] + M[1]*C[3],
+          M[2]*C[0] + M[3]*C[2], M[2]*C[1] + M[3]*C[3],
+          M[4]*C[0] + M[5]*C[2] + C[4], M[4]*C[1] + M[5]*C[3] + C[5]];
+}
+/* t: 0 = best quality ... 1 = smallest; used by the "target size" search */
+function compLevelParams(t){ return { ppi: 250 + (60 - 250) * t, q: 0.92 + (0.45 - 0.92) * t }; }
+
+/* --- content-stream scanner: reports q, Q, cm and Do only (strings, inline images, comments are skipped correctly) --- */
+function compScan(bytes, onOp){
+  const n = bytes.length;
+  let i = 0, nums = [], lastName = null;
+  const isWs = function(c){ return c === 32 || c === 10 || c === 13 || c === 9 || c === 12 || c === 0; };
+  const isDelim = function(c){ return c === 40 || c === 41 || c === 60 || c === 62 || c === 91 || c === 93 || c === 123 || c === 125 || c === 47 || c === 37; };
+  while(i < n){
+    const c = bytes[i];
+    if(isWs(c)){ i++; continue; }
+    if(c === 37){ while(i < n && bytes[i] !== 10 && bytes[i] !== 13) i++; continue; }
+    if(c === 40){
+      let depth = 1; i++;
+      while(i < n && depth > 0){
+        const d = bytes[i];
+        if(d === 92) i += 2;
+        else{ if(d === 40) depth++; else if(d === 41) depth--; i++; }
+      }
+      continue;
+    }
+    if(c === 60){
+      if(bytes[i + 1] === 60){ i += 2; continue; }
+      i++; while(i < n && bytes[i] !== 62) i++; i++; continue;
+    }
+    if(c === 62){ i += (bytes[i + 1] === 62) ? 2 : 1; continue; }
+    if(c === 91 || c === 93 || c === 123 || c === 125 || c === 41){ i++; continue; }
+    const s = i;
+    i++;
+    while(i < n && !isWs(bytes[i]) && !isDelim(bytes[i])) i++;
+    if(c === 47){ lastName = [s, i]; continue; }
+    if((c >= 48 && c <= 57) || c === 43 || c === 45 || c === 46){
+      nums.push([s, i]);
+      if(nums.length >= 12) nums.splice(0, 6);
+      continue;
+    }
+    const len = i - s;
+    if(len <= 2){
+      const code = len === 1 ? bytes[s] : ((bytes[s] << 8) | bytes[s + 1]);
+      if(code === 0x4944){            // ID: skip the inline image's binary data
+        let j = i;
+        while(j < n - 1){
+          if(bytes[j] === 69 && bytes[j + 1] === 73 && isWs(bytes[j - 1]) && (j + 2 >= n || isWs(bytes[j + 2]))) break;
+          j++;
+        }
+        i = j + 2;
+      }else if(code === 113 || code === 81 || code === 0x636d || code === 0x446f){
+        onOp(code, nums, lastName);
+      }
+    }
+    nums = []; lastName = null;
+  }
+}
+
+/* image ref ("12 0 R") -> the largest size, in points, it is drawn at on any page */
+function compPlacements(pdf){
+  const L = PDFLib, ctx = pdf.context, found = new Map(), budget = { forms: 0 };
+  const rawBytes = function(obj){ try{ return L.decodePDFRawStream(obj).decode(); }catch(e){ return null; } };
+  const numAt = function(bytes, p){ return parseFloat(String.fromCharCode.apply(null, bytes.subarray(p[0], p[1]))); };
+  function run(bytes, res, ctm, depth){
+    const stack = [];
+    let cur = ctm;
+    const xobjs = res ? ctx.lookupMaybe(res.get(L.PDFName.of("XObject")), L.PDFDict) : null;
+    compScan(bytes, function(code, nums, nm){
+      if(code === 113){ stack.push(cur); }
+      else if(code === 81){ if(stack.length) cur = stack.pop(); }
+      else if(code === 0x636d){
+        if(nums.length >= 6){
+          const v = nums.slice(-6).map(function(p){ return numAt(bytes, p); });
+          if(v.every(isFinite)) cur = compMul(v, cur);
+        }
+      }else if(code === 0x446f && nm && xobjs){
+        let nameStr = String.fromCharCode.apply(null, bytes.subarray(nm[0] + 1, nm[1]));
+        nameStr = nameStr.replace(/#([0-9a-fA-F]{2})/g, function(_, h){ return String.fromCharCode(parseInt(h, 16)); });
+        const raw = xobjs.get(L.PDFName.of(nameStr));
+        if(!raw) return;
+        const obj = ctx.lookup(raw);
+        if(!obj || !obj.dict) return;
+        const sub = obj.dict.get(L.PDFName.of("Subtype"));
+        const st = sub ? sub.toString() : "";
+        if(st === "/Image"){
+          if(!(raw instanceof L.PDFRef)) return;
+          const key = raw.toString();
+          const w = Math.hypot(cur[0], cur[1]), h = Math.hypot(cur[2], cur[3]);
+          const old = found.get(key);
+          if(!old) found.set(key, { w: w, h: h });
+          else{ if(w > old.w) old.w = w; if(h > old.h) old.h = h; }
+        }else if(st === "/Form" && depth < 6 && budget.forms < 3000){
+          budget.forms++;
+          let m = [1, 0, 0, 1, 0, 0];
+          const mArr = ctx.lookupMaybe(obj.dict.get(L.PDFName.of("Matrix")), L.PDFArray);
+          if(mArr && mArr.size() === 6){
+            const mm = mArr.asArray().map(function(x){ return compNumOf(ctx.lookup(x)); });
+            if(mm.every(function(x){ return x !== null; })) m = mm;
+          }
+          const r2 = ctx.lookupMaybe(obj.dict.get(L.PDFName.of("Resources")), L.PDFDict) || res;
+          const b2 = rawBytes(obj);
+          if(b2) run(b2, r2, compMul(m, cur), depth + 1);
+        }
+      }
+    });
+  }
+  pdf.getPages().forEach(function(page){
+    try{
+      const c = page.node.Contents();
+      const parts = [];
+      if(c instanceof L.PDFArray){ for(let i = 0; i < c.size(); i++){ const s = ctx.lookup(c.get(i)); if(s && s.dict) parts.push(rawBytes(s)); } }
+      else if(c && c.dict) parts.push(rawBytes(c));
+      const ok = parts.filter(Boolean);
+      if(!ok.length) return;
+      let total = 0; ok.forEach(function(p){ total += p.length + 1; });
+      const all = new Uint8Array(total);
+      let o = 0; ok.forEach(function(p){ all.set(p, o); o += p.length; all[o++] = 10; });
+      run(all, page.node.Resources(), [1, 0, 0, 1, 0, 0], 0);
+    }catch(e){ console.warn("[compress] could not read page content", e); }
+  });
+  return found;
+}
+
+/* what kind of image this is, and whether it can be rewritten safely (anything unusual is left exactly as it is) */
+function compImageInfo(pdf, rec){
+  const L = PDFLib, ctx = pdf.context, d = rec.stream.dict;
+  const get = function(k){ return ctx.lookup(d.get(L.PDFName.of(k))); };
+  const info = { skip: null };
+  const W = compNumOf(get("Width")), H = compNumOf(get("Height")), bpc = compNumOf(get("BitsPerComponent"));
+  info.W = W; info.H = H;
+  const im = get("ImageMask");
+  if(im && im.toString() === "true"){ info.skip = "mask"; return info; }
+  if(d.has(L.PDFName.of("Mask"))){ info.skip = "colour-key mask"; return info; }
+  if(!W || !H || bpc !== 8){ info.skip = "bpc"; return info; }
+  let f = get("Filter");
+  if(f instanceof L.PDFArray){ if(f.size() === 1) f = ctx.lookup(f.get(0)); else if(f.size() === 0) f = null; else { info.skip = "filter chain"; return info; } }
+  info.filter = f ? f.toString() : "";
+  if(info.filter === "/Fl") info.filter = "/FlateDecode";
+  if(info.filter !== "" && info.filter !== "/FlateDecode" && info.filter !== "/DCTDecode"){ info.skip = "filter"; return info; }
+  const cs = get("ColorSpace");
+  let n = 0;
+  if(cs instanceof L.PDFName){ n = ({ "/DeviceRGB": 3, "/DeviceGray": 1, "/DeviceCMYK": 4 })[cs.toString()] || 0; }
+  else if(cs instanceof L.PDFArray && cs.size() >= 2){
+    const t = ctx.lookup(cs.get(0));
+    if(t && t.toString() === "/ICCBased"){
+      const p = ctx.lookup(cs.get(1));
+      const N = p && p.dict ? compNumOf(ctx.lookup(p.dict.get(L.PDFName.of("N")))) : 0;
+      if(N === 1 || N === 3 || N === 4) n = N;
+    }
+  }
+  if(!n){ info.skip = "colour space"; return info; }
+  info.n = n;
+  /* a CMYK JPEG is decoded with the bundled decoder (browsers read such files with the wrong colours) and re-encoded as an RGB JPEG */
+  if(info.filter === "/DCTDecode" && n === 4) info.jpegCmyk = true;
+  else if(info.filter === "/DCTDecode" && n !== 3){ info.skip = "jpeg type"; return info; }
+  const dec = get("Decode");
+  info.invert = false;
+  if(dec instanceof L.PDFArray){
+    const v = dec.asArray().map(function(x){ return compNumOf(ctx.lookup(x)); });
+    const ident = v.length === n * 2 && v.every(function(x, i){ return x === (i % 2); });
+    const inv = v.length === n * 2 && v.every(function(x, i){ return x === ((i + 1) % 2); });
+    if(inv) info.invert = true; else if(!ident){ info.skip = "decode"; return info; }
+  }
+  const sm = d.get(L.PDFName.of("SMask"));
+  if(sm){
+    info.smask = sm;
+    const smo = ctx.lookup(sm);
+    if(smo && smo.dict && smo.dict.has(L.PDFName.of("Matte"))){ info.skip = "matte"; return info; }
+  }
+  info.intent = d.get(L.PDFName.of("Intent")) || null;
+  return info;
+}
+
+async function compPrepare(bytes, say){
+  const L = PDFLib;
+  say("PDFの中身を調べています…");
+  await compSleep();
+  const pdf = await L.PDFDocument.load(bytes, { updateMetadata: false, throwOnInvalidObject: false });
+  await compSleep();
+  const place = compPlacements(pdf);
+  const imgs = [], byKey = new Map();
+  for(const [ref, obj] of pdf.context.enumerateIndirectObjects()){
+    if(!(obj instanceof L.PDFRawStream)) continue;
+    const st = obj.dict.get(L.PDFName.of("Subtype"));
+    if(!st || st.toString() !== "/Image") continue;
+    const info = compImageInfo(pdf, { ref: ref, stream: obj });
+    const key = ref.toString();
+    const it = { ref: ref, key: key, stream: obj, info: info, place: place.get(key) || null, len: obj.contents.length, pix: null };
+    imgs.push(it); byKey.set(key, it);
+  }
+  /* a soft mask is measured like the picture it belongs to */
+  imgs.forEach(function(it){
+    if(it.info.smask){
+      const s = byKey.get(it.info.smask.toString());
+      if(s && !s.place) s.place = it.place;
+    }
+  });
+  /* page content / fonts / etc. that were stored uncompressed (common with Illustrator output) are simply Flate-compressed: lossless */
+  say("描画データを圧縮しています…");
+  const packs = new Map();
+  let packSaved = 0;
+  const NM = function(k){ return L.PDFName.of(k); };
+  for(const [ref, obj] of pdf.context.enumerateIndirectObjects()){
+    if(!(obj instanceof L.PDFRawStream)) continue;
+    const dd = obj.dict;
+    if(dd.has(NM("Filter")) || dd.has(NM("DecodeParms")) || obj.contents.length < 20000) continue;
+    const tp = dd.get(NM("Type")), sb = dd.get(NM("Subtype"));
+    const tps = tp ? tp.toString() : "", sbs = sb ? sb.toString() : "";
+    if(tps === "/Metadata" || tps === "/XRef" || tps === "/ObjStm" || sbs === "/Image") continue;
+    const z = await compDeflate(obj.contents);
+    if(z.length < obj.contents.length * 0.9){ packs.set(ref.toString(), { obj: obj, z: z }); packSaved += obj.contents.length - z.length; }
+    await compSleep();
+  }
+  return { pdf: pdf, imgs: imgs, byKey: byKey, origSize: bytes.length, estBase: bytes.length - packSaved, packs: packs, packSaved: packSaved, cacheBytes: 0 };
+}
+
+async function compDecodeJpegPixels(contents){
+  const bmp = await createImageBitmap(new Blob([contents], { type: "image/jpeg" }), { imageOrientation: "none" });
+  const cv = document.createElement("canvas");
+  cv.width = bmp.width; cv.height = bmp.height;
+  const g = cv.getContext("2d", { willReadFrequently: true });
+  g.drawImage(bmp, 0, 0);
+  const rgba = g.getImageData(0, 0, cv.width, cv.height).data;
+  const out = new Uint8Array(cv.width * cv.height * 3);
+  for(let i = 0, j = 0; i < rgba.length; i += 4){ out[j++] = rgba[i]; out[j++] = rgba[i + 1]; out[j++] = rgba[i + 2]; }
+  if(bmp.close) bmp.close();
+  cv.width = cv.height = 0;
+  return { data: out, W: bmp.width, H: bmp.height };
+}
+
+async function compPixels(prep, it){
+  if(it.pix) return it.pix;
+  const info = it.info;
+  let data;
+  if(info.filter === "/DCTDecode" && info.jpegCmyk){
+    /* PDF reads the stored values as they are (the image's /Decode array says whether they are inverted); the decoder returns them complemented */
+    compJpegImage.resetMaxMemoryUsage(2048 * 1048576);
+    const j = new compJpegImage();
+    j.opts = { useTArray: true, tolerantDecoding: true };
+    j.parse(it.stream.contents);
+    if(j.components.length !== 4 || j.width !== info.W || j.height !== info.H) throw new Error("cmyk jpeg mismatch");
+    data = j.getData(j.width, j.height);
+    for(let i = 0; i < data.length; i++) data[i] = 255 - data[i];
+  }else if(info.filter === "/DCTDecode"){
+    const r = await compDecodeJpegPixels(it.stream.contents);
+    if(r.W !== info.W || r.H !== info.H) throw new Error("jpeg size mismatch");
+    data = r.data;
+  }else{
+    data = PDFLib.decodePDFRawStream(it.stream).decode();
+  }
+  if(!data || data.length < info.W * info.H * info.n) throw new Error("pixel data too short");
+  if(prep.cacheBytes + data.length <= COMP_CACHE_BUDGET){ it.pix = data; prep.cacheBytes += data.length; }
+  return data;
+}
+
+/* box average (every output pixel = mean of the source pixels it covers), in the image's own components */
+function compResample(src, W, H, n, nw, nh){
+  const out = new Uint8Array(nw * nh * n);
+  const sx = W / nw, sy = H / nh;
+  let o = 0;
+  for(let oy = 0; oy < nh; oy++){
+    const y0 = Math.floor(oy * sy), y1 = Math.max(y0 + 1, Math.min(H, Math.ceil((oy + 1) * sy)));
+    for(let ox = 0; ox < nw; ox++){
+      const x0 = Math.floor(ox * sx), x1 = Math.max(x0 + 1, Math.min(W, Math.ceil((ox + 1) * sx)));
+      let s0 = 0, s1 = 0, s2 = 0, s3 = 0;
+      const cnt = (y1 - y0) * (x1 - x0);
+      for(let y = y0; y < y1; y++){
+        let p = (y * W + x0) * n;
+        for(let x = x0; x < x1; x++, p += n){
+          s0 += src[p];
+          if(n > 1){ s1 += src[p + 1]; s2 += src[p + 2]; if(n > 3) s3 += src[p + 3]; }
+        }
+      }
+      out[o++] = (s0 / cnt + 0.5) | 0;
+      if(n > 1){ out[o++] = (s1 / cnt + 0.5) | 0; out[o++] = (s2 / cnt + 0.5) | 0; if(n > 3) out[o++] = (s3 / cnt + 0.5) | 0; }
+    }
+  }
+  return out;
+}
+
+/* DeviceCMYK -> RGB: the same polynomial pdf.js uses to draw such images, so the result matches what is on screen */
+function compToRgba(px, n, count, invert){
+  const out = new Uint8ClampedArray(count * 4);
+  if(n === 3){
+    for(let i = 0, p = 0, q = 0; i < count; i++, p += 3, q += 4){
+      let r = px[p], g = px[p + 1], b = px[p + 2];
+      if(invert){ r = 255 - r; g = 255 - g; b = 255 - b; }
+      out[q] = r; out[q + 1] = g; out[q + 2] = b; out[q + 3] = 255;
+    }
+  }else if(n === 4){
+    for(let i = 0, p = 0, q = 0; i < count; i++, p += 4, q += 4){
+      let c = px[p] / 255, m = px[p + 1] / 255, y = px[p + 2] / 255, k = px[p + 3] / 255;
+      if(invert){ c = 1 - c; m = 1 - m; y = 1 - y; k = 1 - k; }
+      out[q]     = 255 + c * (-4.387332384609988 * c + 54.48615194189176 * m + 18.82290502165302 * y + 212.25662451639585 * k + -285.2331026137004) + m * (1.7149763477362134 * m - 5.6096736904047315 * y + -17.873870861415444 * k - 5.497006427196366) + y * (-2.5217340131683033 * y - 21.248923337353073 * k + 17.5119270841813) + k * (-21.86122147463605 * k - 189.48180835922747);
+      out[q + 1] = 255 + c * (8.841041422036149 * c + 60.118027045597366 * m + 6.871425592049007 * y + 31.159100130055922 * k + -79.2970844816548) + m * (-15.310361306967817 * m + 17.575251261109482 * y + 131.35250912493976 * k - 190.9453302588951) + y * (4.444339102852739 * y + 9.8632861493405 * k - 24.86741582555878) + k * (-20.737325471181034 * k - 187.80453709719578);
+      out[q + 2] = 255 + c * (0.8842522430003296 * c + 8.078677503112928 * m + 30.89978309703729 * y - 0.23883238689178934 * k + -14.183576799673286) + m * (10.49593273432072 * m + 63.02378494754052 * y + 50.606957656360734 * k - 112.23884253719248) + y * (0.03296041114873217 * y + 115.60384449646641 * k + -193.58209356861505) + k * (-22.33816807309886 * k - 180.12613974708367);
+      out[q + 3] = 255;
+    }
+  }
+  return out;
+}
+
+async function compJpeg(rgba, w, h, q){
+  const cv = document.createElement("canvas");
+  cv.width = w; cv.height = h;
+  cv.getContext("2d").putImageData(new ImageData(rgba, w, h), 0, 0);
+  const blob = await new Promise(function(r){ cv.toBlob(r, "image/jpeg", q); });
+  cv.width = cv.height = 0;
+  if(!blob) throw new Error("jpeg encode failed");
+  return new Uint8Array(await blob.arrayBuffer());
+}
+async function compDeflate(u8){
+  const cs = new CompressionStream("deflate");
+  const w = cs.writable.getWriter();
+  w.write(u8); w.close();
+  return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+}
+
+/* one image at one setting -> { bytes, W, H, kind } or null (leave it alone) */
+async function compImage(prep, it, P){
+  const info = it.info, W = info.W, H = info.H, n = info.n;
+  let scale = 1;
+  if(it.place){
+    const ppi = Math.min(W / (Math.max(it.place.w, 1) / 72), H / (Math.max(it.place.h, 1) / 72));
+    if(ppi > P.ppi * 1.15) scale = P.ppi / ppi;
+  }else if(Math.max(W, H) > 3000){
+    scale = 3000 / Math.max(W, H);
+  }
+  if(info.filter === "/DCTDecode" && scale > 0.95) return null;     // an existing JPEG is only touched when it gets smaller
+  if(n === 1 && scale > 0.95) return null;                          // grey stays as it is unless it shrinks
+  const raw = await compPixels(prep, it);
+  const nw = Math.max(1, Math.round(W * scale)), nh = Math.max(1, Math.round(H * scale));
+  const px = (nw === W && nh === H) ? raw : compResample(raw, W, H, n, nw, nh);
+  if(n === 1){
+    let g = px;
+    if(info.invert){ g = new Uint8Array(px.length); for(let i = 0; i < px.length; i++) g[i] = 255 - px[i]; }
+    return { bytes: await compDeflate(g), W: nw, H: nh, kind: "flate" };
+  }
+  const rgba = compToRgba(px, n, nw * nh, info.invert);
+  return { bytes: await compJpeg(rgba, nw, nh, P.q), W: nw, H: nh, kind: "jpeg" };
+}
+
+async function compRunLevel(prep, P, say){
+  const results = new Map();
+  let saved = 0, replaced = 0, cmyk = 0;
+  const todo = prep.imgs.filter(function(it){ return !it.info.skip; }).sort(function(a, b){ return b.len - a.len; });
+  for(let k = 0; k < todo.length; k++){
+    const it = todo[k];
+    say("画像を圧縮しています…（" + (k + 1) + " / " + todo.length + "）");
+    await compSleep();
+    let r = null;
+    try{ r = await compImage(prep, it, P); }catch(e){ console.warn("[compress] image skipped", it.key, e); r = null; }
+    if(r && r.bytes.length < it.len * 0.92){
+      results.set(it.key, r);
+      saved += it.len - r.bytes.length;
+      replaced++;
+      if(it.info.n === 4) cmyk++;
+    }
+  }
+  return { results: results, est: prep.estBase - saved, replaced: replaced, cmyk: cmyk, total: prep.imgs.length };
+}
+
+function compApply(prep, results){
+  const L = PDFLib, ctx = prep.pdf.context;
+  results.forEach(function(r, key){
+    const it = prep.byKey.get(key), info = it.info;
+    const dict = { Type: "XObject", Subtype: "Image", Width: r.W, Height: r.H, BitsPerComponent: 8 };
+    dict.ColorSpace = info.n === 4 ? "DeviceRGB" : it.stream.dict.get(L.PDFName.of("ColorSpace"));
+    dict.Filter = r.kind === "jpeg" ? "DCTDecode" : "FlateDecode";
+    if(info.smask) dict.SMask = info.smask;
+    if(info.intent) dict.Intent = info.intent;
+    ctx.assign(it.ref, ctx.stream(r.bytes, dict));
+  });
+  prep.packs.forEach(function(p){
+    p.obj.contents = p.z;
+    p.obj.dict.set(L.PDFName.of("Filter"), L.PDFName.of("FlateDecode"));
+  });
+}
+
+/* mode: { kind:"preset", key } | { kind:"target", bytes } */
+async function compressPdf(bytes, mode, say){
+  const prep = await compPrepare(bytes, say);
+  let best, reached = true, pass = 0;
+  const sayP = function(t){ say(pass > 1 ? "（" + pass + "回目）" + t : t); };
+  const run = async function(P){ pass++; return await compRunLevel(prep, P, sayP); };
+  if(mode.kind === "preset"){
+    best = await run(COMP_PRESETS[mode.key]);
+  }else{
+    const target = mode.bytes;
+    const r0 = await run(compLevelParams(0));
+    if(r0.est <= target){ best = r0; }
+    else{
+      const r1 = await run(compLevelParams(1));
+      if(r1.est > target){ best = r1; reached = false; }
+      else{
+        let lo = 0, hi = 1, bestR = r1;
+        for(let i = 0; i < 5; i++){
+          const mid = (lo + hi) / 2;
+          const r = await run(compLevelParams(mid));
+          if(r.est <= target){ hi = mid; bestR = r; } else lo = mid;
+        }
+        best = bestR;
+      }
+    }
+  }
+  say("ファイルを組み立てています…");
+  await compSleep();
+  compApply(prep, best.results);
+  const out = await prep.pdf.save({ useObjectStreams: true });
+  const gain = out.length < bytes.length * 0.98;
+  const packed = prep.packSaved;
+  return { bytes: gain ? out : bytes, gain: gain, packed: packed, replaced: best.replaced, cmyk: best.cmyk, total: best.total, reached: reached };
+}
+
+/* ============================================================
+   Dialog + side-by-side comparison view
+   ============================================================ */
+const compUI = { doc: null, baseBytes: null, outBytes: null, pdfA: null, pdfB: null, page: 1, pages: 1, zoom: 1, pos: 50, token: 0, res: null, mode: null };
+function compEl(id){ return document.getElementById(id); }
+function compRatioText(a, b){
+  if(!b) return "";
+  const r = a / b;
+  return r >= 1.05 ? "約1/" + (r >= 10 ? Math.round(r) : r.toFixed(1)) : "ほぼ変わりません";
+}
+
+function openCompressDialog(){
+  const doc = activeDoc();
+  if(!doc || doc.pages.length === 0) return;
+  let mode = "normal", target = "5";
+  try{ mode = localStorage.getItem(COMP_MODE_KEY) || mode; target = localStorage.getItem(COMP_TARGET_KEY) || target; }catch(e){}
+  const radios = document.querySelectorAll('#compDlg input[name="compMode"]');
+  radios.forEach(function(r){ r.checked = (r.value === mode); });
+  if(!Array.prototype.some.call(radios, function(r){ return r.checked; })) radios[1].checked = true;
+  compEl("compTarget").value = target;
+  document.body.classList.add("comp-dlg-open");
+  compEl("compGo").focus();
+}
+function closeCompressDialog(){ document.body.classList.remove("comp-dlg-open"); }
+
+async function compStartFromDialog(){
+  const sel = document.querySelector('#compDlg input[name="compMode"]:checked');
+  const key = sel ? sel.value : "normal";
+  let mode;
+  if(key === "target"){
+    const mb = parseFloat(compEl("compTarget").value);
+    if(!(mb > 0)){ toast("目標の容量（MB）を入力してください"); return; }
+    mode = { kind: "target", bytes: Math.round(mb * 1048576), mb: mb };
+    try{ localStorage.setItem(COMP_TARGET_KEY, String(mb)); }catch(e){}
+  }else{
+    mode = { kind: "preset", key: key };
+  }
+  try{ localStorage.setItem(COMP_MODE_KEY, key); }catch(e){}
+  closeCompressDialog();
+  await compStart(mode);
+}
+
+async function compStart(mode){
+  const doc = activeDoc();
+  if(!doc || doc.pages.length === 0) return;
+  showOverlay("PDFを作成しています…");
+  await nextFrame();
+  try{
+    const base = await buildPdfBytesFor(doc, "PDFを作成しています…", { skipProtection: true });
+    if(!base) return;
+    const say = function(t){ el.overlayText.textContent = t; };
+    const res = await compressPdf(base, mode, say);
+    say("比較画面を準備しています…");
+    await compOpenView(doc, base, res, mode);
+  }catch(err){
+    console.error(err);
+    toast("圧縮できませんでした：" + (err && err.message ? err.message : "不明なエラー"));
+  }finally{
+    hideOverlay();
+  }
+}
+
+async function compOpenView(doc, base, res, mode){
+  compCloseView(true);
+  const open = function(bytes){
+    return pdfjsLib.getDocument({ data: bytes.slice(0), CMapReaderFactory: EmbeddedCMapReaderFactory,     cMapPacked: true,     StandardFontDataFactory: EmbeddedStandardFontDataFactory, useSystemFonts: false }).promise;
+  };
+  compUI.pdfA = await open(base);
+  compUI.pdfB = res.gain ? await open(res.bytes) : compUI.pdfA;
+  compUI.doc = doc; compUI.baseBytes = base; compUI.outBytes = res.bytes; compUI.res = res; compUI.mode = mode;
+  compUI.pages = compUI.pdfA.numPages;
+  compUI.page = Math.min(Math.max(1, (state.activeIndex || 0) + 1), compUI.pages);
+  compUI.zoom = 1; compUI.pos = 50;
+  compEl("compZoom").value = "1";
+  const a = base.length, b = res.bytes.length;
+  compEl("compSizes").innerHTML = "";
+  const s1 = document.createElement("span"); s1.textContent = "圧縮前 " + formatBytes(a);
+  const ar = document.createElement("span"); ar.className = "cv-arrow"; ar.textContent = "→";
+  const s2 = document.createElement("b"); s2.textContent = "圧縮後 " + formatBytes(b);
+  const s3 = document.createElement("span"); s3.className = "cv-ratio"; s3.textContent = res.gain ? "（" + compRatioText(a, b) + "）" : "";
+  [s1, ar, s2, s3].forEach(function(x){ compEl("compSizes").appendChild(x); });
+  const notes = [];
+  if(!res.gain) notes.push("これ以上小さくできませんでした（画像が少ない、または既に軽いPDFです）。");
+  else{
+    notes.push("画像 " + res.total + "枚中 " + res.replaced + "枚を圧縮しました。");
+    if(res.packed > 1048576) notes.push("無圧縮だった描画データ " + formatBytes(res.packed) + " 分も詰めました（画質は変わりません）。");
+    if(res.cmyk) notes.push("CMYK画像 " + res.cmyk + "枚はRGBに変換されます（印刷の色味が少し変わる場合があります）。");
+    if(mode.kind === "target" && !res.reached) notes.push("目標の " + mode.mb + " MB には届きませんでした（これが最小です）。");
+    else if(mode.kind === "target") notes.push("目標 " + mode.mb + " MB 以下に収めました。");
+  }
+  compEl("compNote").textContent = notes.join(" ");
+  compEl("compSave").disabled = !res.gain;
+  compEl("compOpenTab").disabled = !res.gain;
+  document.body.classList.add("comp-open");
+  compUpdatePager();
+  await compRender();
+}
+
+function compUpdatePager(){
+  compEl("compPageNo").textContent = compUI.page + " / " + compUI.pages;
+  compEl("compPrev").disabled = compUI.page <= 1;
+  compEl("compNext").disabled = compUI.page >= compUI.pages;
+}
+
+async function compRender(){
+  const token = ++compUI.token;
+  const stage = compEl("compStage"), wrap = compEl("compWrap");
+  const pA = await compUI.pdfA.getPage(compUI.page);
+  const pB = compUI.pdfB === compUI.pdfA ? pA : await compUI.pdfB.getPage(compUI.page);
+  if(token !== compUI.token) return;
+  const v1 = pA.getViewport({ scale: 1 });
+  const fit = Math.min((stage.clientWidth - 40) / v1.width, (stage.clientHeight - 40) / v1.height);
+  let cssScale = Math.max(0.05, fit) * compUI.zoom;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  while(v1.width * v1.height * cssScale * cssScale * dpr * dpr > 30e6 && dpr > 1) dpr = Math.max(1, dpr - 0.5);
+  while(v1.width * v1.height * cssScale * cssScale * dpr * dpr > 30e6) cssScale *= 0.9;
+  const cssW = Math.round(v1.width * cssScale), cssH = Math.round(v1.height * cssScale);
+  const mk = function(){
+    const c = document.createElement("canvas");
+    c.width = Math.round(cssW * dpr); c.height = Math.round(cssH * dpr);
+    c.style.width = cssW + "px"; c.style.height = cssH + "px";
+    return c;
+  };
+  const cA = mk(), cB = mk();
+  const vp = pA.getViewport({ scale: cssScale * dpr });
+  await pA.render({ canvasContext: cA.getContext("2d"), viewport: vp }).promise;
+  if(token !== compUI.token) return;
+  if(compUI.pdfB === compUI.pdfA){ cB.getContext("2d").drawImage(cA, 0, 0); }
+  else await pB.render({ canvasContext: cB.getContext("2d"), viewport: pB.getViewport({ scale: cssScale * dpr }) }).promise;
+  if(token !== compUI.token) return;
+  cA.className = "cv-a"; cB.className = "cv-b";
+  const handle = compEl("compHandle");
+  wrap.style.width = cssW + "px"; wrap.style.height = cssH + "px";
+  Array.prototype.slice.call(wrap.querySelectorAll("canvas")).forEach(function(c){ wrap.removeChild(c); });
+  wrap.insertBefore(cA, handle); wrap.insertBefore(cB, handle);
+  compApplyPos();
+  stage.scrollLeft = Math.max(0, (wrap.offsetLeft + cssW * compUI.pos / 100) - stage.clientWidth / 2);
+}
+
+function compApplyPos(){
+  const p = Math.max(0, Math.min(100, compUI.pos));
+  const b = compEl("compWrap").querySelector(".cv-b");
+  if(b) b.style.clipPath = "inset(0 0 0 " + p + "%)";
+  compEl("compHandle").style.left = p + "%";
+  compEl("compHandle").setAttribute("aria-valuenow", String(Math.round(p)));
+}
+
+function compCloseView(silent){
+  document.body.classList.remove("comp-open");
+  compUI.token++;
+  try{ if(compUI.pdfB && compUI.pdfB !== compUI.pdfA) compUI.pdfB.destroy(); }catch(e){}
+  try{ if(compUI.pdfA) compUI.pdfA.destroy(); }catch(e){}
+  compUI.pdfA = compUI.pdfB = null;
+  compUI.baseBytes = compUI.outBytes = compUI.res = null;
+  const wrap = compEl("compWrap");
+  if(wrap) Array.prototype.slice.call(wrap.querySelectorAll("canvas")).forEach(function(c){ wrap.removeChild(c); });
+}
+
+async function compSave(){
+  const doc = compUI.doc, bytes0 = compUI.outBytes;
+  if(!doc || !bytes0) return;
+  const fileName = fileBaseName(doc.name) + "_圧縮.pdf";
+  let handle = null;
+  if(CAN_PICK_SAVE_FILE){
+    try{
+      handle = await window.showSaveFilePicker({ suggestedName: fileName, startIn: "downloads", types: [{ description: "PDF", accept: { "application/pdf": [".pdf"] } }] });
+    }catch(err){
+      if(err && err.name === "AbortError") return;
+      handle = null;
+    }
+  }
+  showOverlay("保存しています…");
+  await nextFrame();
+  try{
+    const bytes = await applyProtectionToOutput(bytes0, Array.from(doc.sources.values()));
+    if(handle){
+      const w = await handle.createWritable();
+      await w.write(bytes);
+      await w.close();
+      toast("圧縮したPDFを保存しました（" + formatBytes(bytes.length) + "）");
+    }else{
+      const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = fileName;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+      toast("ダウンロードフォルダに保存しました（" + formatBytes(bytes.length) + "）");
+    }
+  }catch(err){
+    console.error(err);
+    toast("保存できませんでした：" + (err && err.message ? err.message : "不明なエラー"));
+  }finally{
+    hideOverlay();
+  }
+}
+
+async function compOpenAsTab(){
+  const doc = compUI.doc, bytes = compUI.outBytes;
+  if(!doc || !bytes) return;
+  const f = new File([bytes], fileBaseName(doc.name) + "_圧縮.pdf", { type: "application/pdf" });
+  compCloseView();
+  await openFiles([f]);
+}
+
+(function wireCompress(){
+  const btn = compEl("btnCompress");
+  if(!btn) return;
+  btn.addEventListener("click", openCompressDialog);
+  compEl("compCancel").addEventListener("click", closeCompressDialog);
+  compEl("compGo").addEventListener("click", compStartFromDialog);
+  compEl("compDlg").addEventListener("mousedown", function(e){ if(e.target === compEl("compDlg")) closeCompressDialog(); });
+  compEl("compTarget").addEventListener("focus", function(){
+    const t = document.querySelector('#compDlg input[name="compMode"][value="target"]');
+    if(t) t.checked = true;
+  });
+  compEl("compClose").addEventListener("click", function(){ compCloseView(); });
+  compEl("compRedo").addEventListener("click", function(){ compCloseView(); openCompressDialog(); });
+  compEl("compSave").addEventListener("click", compSave);
+  compEl("compOpenTab").addEventListener("click", compOpenAsTab);
+  compEl("compPrev").addEventListener("click", function(){ if(compUI.page > 1){ compUI.page--; compUpdatePager(); compRender(); } });
+  compEl("compNext").addEventListener("click", function(){ if(compUI.page < compUI.pages){ compUI.page++; compUpdatePager(); compRender(); } });
+  compEl("compZoom").addEventListener("change", function(){ compUI.zoom = parseFloat(this.value) || 1; compRender(); });
+  const handle = compEl("compHandle");
+  const move = function(e){
+    const r = compEl("compWrap").getBoundingClientRect();
+    if(r.width > 0){ compUI.pos = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)); compApplyPos(); }
+  };
+  handle.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    handle.classList.add("drag");
+    move(e);
+  });
+  handle.addEventListener("pointermove", function(e){ if(handle.hasPointerCapture(e.pointerId)) move(e); });
+  const up = function(e){ if(handle.hasPointerCapture(e.pointerId)) handle.releasePointerCapture(e.pointerId); handle.classList.remove("drag"); };
+  handle.addEventListener("pointerup", up);
+  handle.addEventListener("pointercancel", up);
+  handle.addEventListener("keydown", function(e){
+    if(e.key === "ArrowLeft"){ compUI.pos = Math.max(0, compUI.pos - 2); compApplyPos(); e.preventDefault(); }
+    else if(e.key === "ArrowRight"){ compUI.pos = Math.min(100, compUI.pos + 2); compApplyPos(); e.preventDefault(); }
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key !== "Escape") return;
+    if(document.body.classList.contains("comp-dlg-open")){ closeCompressDialog(); e.stopPropagation(); }
+    else if(document.body.classList.contains("comp-open") && !el.overlay.classList.contains("open")){ compCloseView(); e.stopPropagation(); }
+  }, true);
+  window.addEventListener("resize", function(){ if(document.body.classList.contains("comp-open")) compRender(); });
+})();
 
 /* "Print as PDF": assembles the document exactly as "save" does (originals' images,
    fonts and colours untouched, annotations drawn in) and hands it to the browser
