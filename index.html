@@ -1378,6 +1378,8 @@ body.dragging-file #emptyState .drop-frame{border-color:var(--accent);background
   background:rgba(0,0,0,.55);backdrop-filter:blur(3px);
 }
 #overlay.open{display:flex;}
+#overlay.open.pending{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;cursor:progress;}
+#overlay.open.pending .overlay-card{visibility:hidden;}
 .overlay-card{
   background:var(--bg-raised);
   border:1px solid var(--line-strong);
@@ -2440,7 +2442,7 @@ body:not(.theme-light) #pdfInfo .pi-rebuild.ok i{color:#4ade80;}body:not(.theme-
 
 <div id="app">
 <header id="topbar">
-    <span class="tb-title" title="Gomi PDF  バージョン 1.0.0（2026-12-01）"><span class="mark"></span><span class="tb-ver">Gomi PDF <b>v1.0.0</b></span></span>
+    <span class="tb-title" title="Gomi PDF  バージョン 1.1.0（2026-12-04）"><span class="mark"></span><span class="tb-ver">Gomi PDF <b>v1.1.0</b></span></span>
     <nav id="tabbar" aria-label="開いているファイル"></nav>
     <div id="selHeader" class="mob-only" aria-live="polite">
       <button type="button" class="mh-btn" id="selClear" title="選択を解除" aria-label="選択を解除"><svg class="tb-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
@@ -2611,8 +2613,8 @@ body:not(.theme-light) #pdfInfo .pi-rebuild.ok i{color:#4ade80;}body:not(.theme-
     <button type="button" class="so-btn" id="compPrev" title="前のページ">‹</button>
     <span id="compPageNo" class="cv-page">1 / 1</span>
     <button type="button" class="so-btn" id="compNext" title="次のページ">›</button>
-    <select id="compZoom" class="so-btn" title="拡大して細部を見比べる">
-      <option value="1">全体</option><option value="2">200%</option><option value="4">400%</option><option value="8">800%</option>
+    <select id="compZoom" class="so-btn" title="拡大して細部を見比べる（ページをダブルクリックでも300%と全体を切り替え）">
+      <option value="1">全体</option><option value="2">200%</option><option value="3">300%</option><option value="4">400%</option><option value="8">800%</option>
     </select>
     <button type="button" class="so-btn" id="compRedo">設定を変える</button>
     <button type="button" class="so-btn" id="compOpenTab">圧縮版を新しいタブで開く</button>
@@ -3551,9 +3553,14 @@ function deletedToast(doc, message){
     else toast("そのあとに別の操作をしたため、ここからは戻せません。元に戻す（Ctrl+Z）で、順に戻せます");
   }});
 }
+let overlayShowTimer = null;
+const OVERLAY_DELAY_MS = 400;
 function showOverlay(text){
   el.overlayText.textContent = text || "処理中…";
-  el.overlay.classList.add("open");
+  if(el.overlay.classList.contains("open")) return;
+  el.overlay.classList.add("open", "pending");
+  clearTimeout(overlayShowTimer);
+  overlayShowTimer = setTimeout(function(){ el.overlay.classList.remove("pending"); }, OVERLAY_DELAY_MS);
 }
 
 /* A small callout that fades in right above the tab it's about to be about,
@@ -3583,7 +3590,7 @@ function toastNearTab(docId, msg){
     }, 2400);
   });
 }
-function hideOverlay(){ el.overlay.classList.remove("open"); }
+function hideOverlay(){ clearTimeout(overlayShowTimer); el.overlay.classList.remove("open", "pending"); }
 
 function nextFrame(){ return new Promise(function(r){ requestAnimationFrame(function(){ r(); }); }); }
 
@@ -9852,6 +9859,24 @@ async function compOpenAsTab(){
   compEl("compPrev").addEventListener("click", function(){ if(compUI.page > 1){ compUI.page--; compUpdatePager(); compRender(); } });
   compEl("compNext").addEventListener("click", function(){ if(compUI.page < compUI.pages){ compUI.page++; compUpdatePager(); compRender(); } });
   compEl("compZoom").addEventListener("change", function(){ compUI.zoom = parseFloat(this.value) || 1; compRender(); });
+  /* double-click the page: 300% around the clicked point; double-click again: back to the whole page */
+  compEl("compWrap").addEventListener("dblclick", async function(e){
+    if(e.target.closest("#compHandle")) return;
+    e.preventDefault();
+    const wrap = compEl("compWrap"), stage = compEl("compStage");
+    const r = wrap.getBoundingClientRect();
+    const fx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    const fy = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+    const sr = stage.getBoundingClientRect();
+    const mx = e.clientX - sr.left, my = e.clientY - sr.top;
+    compUI.zoom = compUI.zoom === 1 ? 3 : 1;
+    compEl("compZoom").value = String(compUI.zoom);
+    await compRender();
+    if(compUI.zoom !== 1){
+      stage.scrollLeft = wrap.offsetLeft + wrap.offsetWidth * fx - mx;
+      stage.scrollTop = wrap.offsetTop + wrap.offsetHeight * fy - my;
+    }
+  });
   const handle = compEl("compHandle");
   const move = function(e){
     const r = compEl("compWrap").getBoundingClientRect();
