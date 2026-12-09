@@ -2112,6 +2112,39 @@ body[data-drop-side="add"] #dropPaneAdd{
 .menu-head.menu-head-sub{margin-top:6px;border-top:1px solid var(--line);padding-top:10px;}
 
 /* ---------- side-by-side organizer ---------- */
+#cropView{position:fixed;inset:0;z-index:355;display:none;flex-direction:column;background:var(--bg-app);color:var(--fg);}
+body.crop-open #cropView{display:flex;}
+.crop-fields{display:flex;align-items:center;gap:8px;margin-left:8px;font-size:12.5px;color:var(--fg-2);}
+.crop-fields label{display:flex;align-items:center;gap:4px;}
+.crop-fields input{width:64px;height:28px;padding:0 6px;border:1px solid var(--line-strong);border-radius:6px;background:var(--bg-panel);color:var(--fg);font-size:13px;}
+.crop-unit{color:var(--fg-3);}
+#cropStage{flex:1 1 auto;min-height:0;display:flex;overflow:hidden;padding:24px;background:var(--bg-panel);}
+#cropWrap{position:relative;flex:0 0 auto;margin:auto;overflow:visible;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.35);cursor:crosshair;touch-action:none;user-select:none;}
+#cropCanvas{position:absolute;left:0;top:0;display:block;}
+#cropClip{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+#cropShade{position:absolute;box-shadow:0 0 0 9999px rgba(0,0,0,.5);}
+#cropBox{position:absolute;box-sizing:border-box;border:2px solid var(--accent);cursor:move;}
+#cropBox.full{cursor:crosshair;}
+.crop-h{position:absolute;width:12px;height:12px;margin:-7px 0 0 -7px;background:#fff;border:2px solid var(--accent);border-radius:2px;box-sizing:border-box;}
+.crop-h[data-h="nw"]{left:0;top:0;cursor:nwse-resize;}
+.crop-h[data-h="n"]{left:50%;top:0;cursor:ns-resize;}
+.crop-h[data-h="ne"]{left:100%;top:0;cursor:nesw-resize;}
+.crop-h[data-h="w"]{left:0;top:50%;cursor:ew-resize;}
+.crop-h[data-h="e"]{left:100%;top:50%;cursor:ew-resize;}
+.crop-h[data-h="sw"]{left:0;top:100%;cursor:nesw-resize;}
+.crop-h[data-h="s"]{left:50%;top:100%;cursor:ns-resize;}
+.crop-h[data-h="se"]{left:100%;top:100%;cursor:nwse-resize;}
+.crop-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.crop-ratio{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--fg-2);}
+.crop-ratio select{height:28px;min-width:170px;padding:0 6px;border:1px solid var(--line-strong);border-radius:6px;background:var(--bg-panel);color:var(--fg);font-size:12.5px;}
+.so-btn.crop-small{height:28px;padding:0 10px;font-size:12px;}
+.crop-add{display:inline-flex;align-items:center;gap:6px;padding:2px 6px;border:1px dashed var(--line-strong);border-radius:8px;}
+.crop-add[hidden]{display:none;}
+.crop-add input{height:26px;padding:0 6px;border:1px solid var(--line-strong);border-radius:6px;background:var(--bg-panel);color:var(--fg);font-size:12.5px;}
+.crop-add input[type=text]{width:130px;}
+.crop-add input[type=number]{width:64px;}
+.crop-size{font-weight:600;color:var(--fg);margin-left:6px;}
+.crop-help{color:var(--fg-3);}
 #compDlg{position:fixed;inset:0;z-index:360;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5);}
 body.comp-dlg-open #compDlg{display:flex;}
 .cd-card{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px 16px;border-radius:12px;background:var(--bg-panel);color:var(--fg);border:1px solid var(--line-strong);box-shadow:0 18px 50px rgba(0,0,0,.45);}
@@ -2442,7 +2475,7 @@ body:not(.theme-light) #pdfInfo .pi-rebuild.ok i{color:#4ade80;}body:not(.theme-
 
 <div id="app">
 <header id="topbar">
-    <span class="tb-title" title="Gomi PDF  バージョン 1.1.0（2026-12-04）"><span class="mark"></span><span class="tb-ver">Gomi PDF <b>v1.1.0</b></span></span>
+    <span class="tb-title" title="Gomi PDF  バージョン 1.3.0（2026-12-09）"><span class="mark"></span><span class="tb-ver">Gomi PDF <b>v1.3.0</b></span></span>
     <nav id="tabbar" aria-label="開いているファイル"></nav>
     <div id="selHeader" class="mob-only" aria-live="polite">
       <button type="button" class="mh-btn" id="selClear" title="選択を解除" aria-label="選択を解除"><svg class="tb-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
@@ -2459,6 +2492,7 @@ body:not(.theme-light) #pdfInfo .pi-rebuild.ok i{color:#4ade80;}body:not(.theme-
     <button class="tb-btn" id="btnSave" title="名前を付けて保存 (Ctrl+S)" aria-label="名前を付けて保存" disabled><svg class="tb-icon" viewBox="0 0 24 24"><path d="M12 3v11.5m0 0-3.5-3.5M12 14.5 15.5 11"/><path d="M5 16.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-2.5"/></svg></button>
     <button class="tb-btn" id="btnPrint" title="印刷 (Ctrl+P)" aria-label="印刷" disabled><svg class="tb-icon" viewBox="0 0 24 24"><path d="M7 8.5V4.5A1 1 0 0 1 8 3.5h8a1 1 0 0 1 1 1v4"/><rect x="4.5" y="8.5" width="15" height="7" rx="1.5"/><rect x="7" y="13" width="10" height="7.5" rx="1"/></svg></button>
     <button class="tb-btn" id="btnExportImage" title="画像で保存 (PNG / JPEG)" aria-label="画像で保存" disabled><svg class="tb-icon" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 4.5-4.5a1.5 1.5 0 0 1 2 0L14 16m-1.5-1.5 2-2a1.5 1.5 0 0 1 2 0L20 15.5"/></svg></button>
+    <button class="tb-btn" id="btnCrop" title="今のページをトリミング" aria-label="ページをトリミング" disabled><svg class="tb-icon" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg></button>
     <button class="tb-btn" id="btnCompress" title="PDFを圧縮（容量を小さくする）" aria-label="PDFを圧縮" disabled><svg class="tb-icon" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
     <span class="tb-sep"></span>
     <button class="tb-btn" id="btnUndo" title="元に戻す (Ctrl+Z)" aria-label="元に戻す" disabled><svg class="tb-icon" viewBox="0 0 24 24"><path d="M9 14 4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3.5"/></svg></button>
@@ -2590,6 +2624,49 @@ body:not(.theme-light) #pdfInfo .pi-rebuild.ok i{color:#4ade80;}body:not(.theme-
   <div class="confirm-actions">
     <button type="button" class="tb-btn" id="confirmCancel">キャンセル</button>
     <button type="button" class="tb-btn danger" id="confirmOk">削除</button>
+  </div>
+</div>
+
+<div id="cropView" aria-hidden="true">
+  <div class="cv-head">
+    <div class="so-title">ページをトリミング</div>
+    <span id="cropPageNo" class="cv-page"></span>
+    <div class="crop-fields" title="残す範囲の外側を、上下左右それぞれ何mm切り取るか">
+      <label>上<input type="number" id="cropTop" min="0" step="0.5" inputmode="decimal"></label>
+      <label>下<input type="number" id="cropBottom" min="0" step="0.5" inputmode="decimal"></label>
+      <label>左<input type="number" id="cropLeft" min="0" step="0.5" inputmode="decimal"></label>
+      <label>右<input type="number" id="cropRight" min="0" step="0.5" inputmode="decimal"></label>
+      <span class="crop-unit">mm 切り取る</span>
+    </div>
+    <div class="so-spacer"></div>
+    <button type="button" class="so-btn" id="cropReset">範囲をページ全体に戻す</button>
+    <button type="button" class="so-btn" id="cropCancel">キャンセル</button>
+    <button type="button" class="so-btn cd-primary" id="cropApply" disabled>トリミングする</button>
+  </div>
+  <div class="cv-note crop-row">
+    <label class="crop-ratio">比率<select id="cropRatio"></select></label>
+    <button type="button" class="so-btn crop-small" id="cropSwap" title="縦長と横長を入れ替える">⇄ 縦横</button>
+    <button type="button" class="so-btn crop-small" id="cropDelRatio" title="この比率を一覧から削除" hidden>この比率を削除</button>
+    <span id="cropAddForm" class="crop-add" hidden>
+      <input type="text" id="cropAddName" placeholder="名前（省略可）" maxlength="30">
+      <input type="number" id="cropAddW" placeholder="幅" min="0" step="any" inputmode="decimal"> ：
+      <input type="number" id="cropAddH" placeholder="高さ" min="0" step="any" inputmode="decimal">
+      <button type="button" class="so-btn crop-small cd-primary" id="cropAddOk">追加</button>
+      <button type="button" class="so-btn crop-small" id="cropAddCancel">やめる</button>
+    </span>
+    <span id="cropSize" class="crop-size"></span>
+    <span class="crop-help">枠をドラッグで移動、角や辺のつまみで大きさを変更。枠の外（最初はページのどこでも）をドラッグすると描き直せます。</span>
+  </div>
+  <div id="cropStage">
+    <div id="cropWrap">
+      <canvas id="cropCanvas"></canvas>
+      <div id="cropClip"><div id="cropShade"></div></div>
+      <div id="cropBox">
+        <span class="crop-h" data-h="nw"></span><span class="crop-h" data-h="n"></span><span class="crop-h" data-h="ne"></span>
+        <span class="crop-h" data-h="w"></span><span class="crop-h" data-h="e"></span>
+        <span class="crop-h" data-h="sw"></span><span class="crop-h" data-h="s"></span><span class="crop-h" data-h="se"></span>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -4727,6 +4804,7 @@ function renderViews(){
   el.mobPrint.disabled = !hasDoc;
   el.btnExportImage.disabled = !hasDoc;
   document.getElementById("btnCompress").disabled = !hasDoc;
+  document.getElementById("btnCrop").disabled = !hasDoc;
   el.btnAnnot.disabled = !hasDoc;
   el.actAnnot.disabled = !hasDoc;
   el.actSelect.disabled = !hasDoc;
@@ -9902,6 +9980,456 @@ async function compOpenAsTab(){
     else if(document.body.classList.contains("comp-open") && !el.overlay.classList.contains("open")){ compCloseView(); e.stopPropagation(); }
   }, true);
   window.addEventListener("resize", function(){ if(document.body.classList.contains("comp-open")) compRender(); });
+})();
+
+/* ============================================================
+   Page trimming (crop)
+   The current page is shown on its own; the part to keep is chosen by dragging a box (or its handles) or by typing the
+   four margins in mm. Applying it makes a one-page copy of that page whose visible area (CropBox) is the chosen box,
+   and puts it in place of the page — the same way a blank page is added, so display, thumbnails, saving, printing and
+   undo all work unchanged. The page is not turned into a picture: text and lines stay as they were.
+   Annotations keep their place on the paper; ones left entirely outside the box are removed.
+   ============================================================ */
+const CROP_MIN_PT = 10;            // the box can't be made smaller than this (points)
+const PT_PER_MM = 72 / 25.4;
+const cropUI = { doc: null, entry: null, index: -1, page: null, viewW: 0, viewH: 0, scale: 1, rect: null, drag: null, token: 0 };
+function cropEl(id){ return document.getElementById(id); }
+function cropMm(pt){ return Math.round(pt / PT_PER_MM * 10) / 10; }
+
+/* --- aspect ratio ---
+   cropUI.ratio is width / height of the box as seen on screen, or null (free). Each ratio is used the way round it is
+   written (16:9 is wide, A and the postcard are tall, an added one as typed); "same as the page" follows the page.
+   The swap button turns the box. */
+const CROP_RATIO_KEY = "pdfEditorCropRatios";
+const CROP_PRESETS = [
+  { id: "free", name: "自由" },
+  { id: "orig", name: "元のページと同じ比率" },
+  { id: "a", name: "A判・B判（1:1.414）", w: 1, h: Math.SQRT2 },
+  { id: "sq", name: "正方形（1:1）", w: 1, h: 1 },
+  { id: "169", name: "16:9", w: 16, h: 9 },
+  { id: "43", name: "4:3", w: 4, h: 3 },
+  { id: "32", name: "3:2", w: 3, h: 2 },
+  { id: "card", name: "はがき（100×148mm）", w: 100, h: 148 }
+];
+function cropLoadCustom(){
+  try{
+    const v = JSON.parse(localStorage.getItem(CROP_RATIO_KEY) || "[]");
+    return Array.isArray(v) ? v.filter(function(r){ return r && r.w > 0 && r.h > 0; }) : [];
+  }catch(e){ return []; }
+}
+function cropSaveCustom(list){ try{ localStorage.setItem(CROP_RATIO_KEY, JSON.stringify(list)); }catch(e){} }
+function cropFillRatioSelect(selected){
+  const sel = cropEl("cropRatio");
+  sel.innerHTML = "";
+  const add = function(value, text, parent){ const o = document.createElement("option"); o.value = value; o.textContent = text; (parent || sel).appendChild(o); };
+  CROP_PRESETS.forEach(function(p){ add(p.id, p.name); });
+  const custom = cropLoadCustom();
+  if(custom.length){
+    const g = document.createElement("optgroup"); g.label = "追加した比率";
+    custom.forEach(function(r, i){ add("c" + i, r.name || (r.w + ":" + r.h), g); });
+    sel.appendChild(g);
+  }
+  add("__add", "＋ 比率を追加…");
+  sel.value = selected && sel.querySelector('option[value="' + selected + '"]') ? selected : "free";
+  cropEl("cropDelRatio").hidden = !/^c\d+$/.test(sel.value);
+  cropEl("cropSwap").disabled = (sel.value === "free" || sel.value === "sq");
+}
+/* width/height of the chosen entry as written, or null */
+function cropRatioPair(id){
+  if(id === "orig") return { w: cropUI.viewW, h: cropUI.viewH };
+  let r = null;
+  CROP_PRESETS.forEach(function(p){ if(p.id === id && p.w) r = p; });
+  const m = /^c(\d+)$/.exec(id || "");
+  if(m) r = cropLoadCustom()[+m[1]] || null;
+  if(!r) return null;
+  return { w: r.w, h: r.h };
+}
+function cropChooseRatio(id){
+  cropUI.ratioId = id;
+  const pr = cropRatioPair(id);
+  if(!pr){ cropUI.ratio = null; }
+  else{
+    cropUI.ratio = pr.w / pr.h;
+    cropUI.rect = cropFitRatio(cropUI.ratio);
+  }
+  cropFillRatioSelect(id);
+  cropDrawBox(); cropSyncInputs();
+}
+/* the largest box of ratio r on the page, centred */
+function cropFitRatio(r){
+  const W = cropUI.viewW, H = cropUI.viewH;
+  let w = W, h = W / r;
+  if(h > H){ h = H; w = H * r; }
+  return { x: (W - w) / 2, y: (H - h) / 2, w: w, h: h };
+}
+/* smallest allowed width for the current ratio */
+function cropMinW(){ const r = cropUI.ratio; return r ? Math.max(CROP_MIN_PT, CROP_MIN_PT * r) : CROP_MIN_PT; }
+/* a box of ratio r growing from corner (ax, ay) towards (px, py), kept on the page */
+function cropFromAnchor(ax, ay, px, py){
+  const r = cropUI.ratio, W = cropUI.viewW, H = cropUI.viewH;
+  const sx = px >= ax ? 1 : -1, sy = py >= ay ? 1 : -1;
+  let w = Math.abs(px - ax), h = Math.abs(py - ay);
+  if(w / r >= h) h = w / r; else w = h * r;
+  const maxW = sx > 0 ? W - ax : ax, maxH = sy > 0 ? H - ay : ay;
+  w = Math.min(w, maxW, maxH * r);
+  h = w / r;
+  return { x: sx > 0 ? ax : ax - w, y: sy > 0 ? ay : ay - h, w: w, h: h };
+}
+
+async function openCropView(){
+  const doc = activeDoc();
+  if(!doc || doc.pages.length === 0) return;
+  const index = Math.min(Math.max(0, state.activeIndex || 0), doc.pages.length - 1);
+  const entry = doc.pages[index];
+  const view = annotViewTransform(doc, entry);
+  const src = doc.sources.get(entry.srcId);
+  if(!view || !src){ toast("このページはトリミングできません"); return; }
+  let page;
+  try{ page = await getPage(src, entry.srcPage); }
+  catch(e){ console.error(e); toast("このページを読み込めませんでした"); return; }
+  cropUI.doc = doc; cropUI.entry = entry; cropUI.index = index; cropUI.page = page;
+  cropUI.viewW = view.viewW; cropUI.viewH = view.viewH;
+  cropUI.rect = { x: 0, y: 0, w: view.viewW, h: view.viewH };
+  cropUI.ratio = null; cropUI.ratioId = "free";
+  cropFillRatioSelect("free");
+  cropEl("cropAddForm").hidden = true;
+  cropEl("cropPageNo").textContent = (index + 1) + " ページ目";
+  document.body.classList.add("crop-open");
+  cropSyncInputs();
+  await cropRender();
+}
+
+function closeCropView(){
+  document.body.classList.remove("crop-open");
+  cropUI.token++;
+  cropUI.drag = null;
+  const c = cropEl("cropCanvas");
+  if(c){ c.width = c.height = 0; }
+  cropUI.doc = cropUI.entry = cropUI.page = null;
+}
+
+async function cropRender(){
+  const token = ++cropUI.token;
+  const stage = cropEl("cropStage"), wrap = cropEl("cropWrap"), canvas = cropEl("cropCanvas");
+  const page = cropUI.page, entry = cropUI.entry;
+  if(!page) return;
+  const fit = Math.min((stage.clientWidth - 48) / cropUI.viewW, (stage.clientHeight - 48) / cropUI.viewH);
+  let cssScale = Math.max(0.05, fit);
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  while(cropUI.viewW * cropUI.viewH * cssScale * cssScale * dpr * dpr > 24e6 && dpr > 1) dpr = Math.max(1, dpr - 0.5);
+  const cssW = Math.round(cropUI.viewW * cssScale), cssH = Math.round(cropUI.viewH * cssScale);
+  cropUI.scale = cssW / cropUI.viewW;
+  wrap.style.width = cssW + "px"; wrap.style.height = cssH + "px";
+  const rot = (((page.rotate || 0) + (entry.rotation || 0)) % 360 + 360) % 360;
+  const vp = page.getViewport({ scale: cssScale * dpr, rotation: rot });
+  const tmp = document.createElement("canvas");
+  tmp.width = Math.round(cssW * dpr); tmp.height = Math.round(cssH * dpr);
+  const ctx = tmp.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, tmp.width, tmp.height);
+  try{
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    if((entry.annotations || []).some(function(a){ return a.type === "text"; }) && typeof ensureAllAnnotFontsLoaded === "function") await ensureAllAnnotFontsLoaded();
+    drawAnnotationsOnCanvas(ctx, cropUI.doc, entry, vp, page);
+  }catch(e){ console.warn("[crop] render", e); }
+  if(token !== cropUI.token) return;
+  canvas.width = tmp.width; canvas.height = tmp.height;
+  canvas.style.width = cssW + "px"; canvas.style.height = cssH + "px";
+  canvas.getContext("2d").drawImage(tmp, 0, 0);
+  tmp.width = tmp.height = 0;
+  cropDrawBox();
+}
+
+function cropIsFull(){
+  const r = cropUI.rect;
+  /* within half a point of the whole page counts as the whole page (e.g. an A-series ratio on an A4 sheet) */
+  return r.x < 0.5 && r.y < 0.5 && Math.abs(r.w - cropUI.viewW) < 0.5 && Math.abs(r.h - cropUI.viewH) < 0.5;
+}
+function cropDrawBox(){
+  const r = cropUI.rect, s = cropUI.scale;
+  ["cropBox", "cropShade"].forEach(function(id){
+    const box = cropEl(id);
+    box.style.left = (r.x * s) + "px"; box.style.top = (r.y * s) + "px";
+    box.style.width = (r.w * s) + "px"; box.style.height = (r.h * s) + "px";
+  });
+  cropEl("cropBox").classList.toggle("full", cropIsFull());
+  cropEl("cropSize").textContent = "トリミング後：" + cropMm(r.w) + " × " + cropMm(r.h) + " mm";
+  cropEl("cropApply").disabled = cropIsFull();
+}
+
+function cropSyncInputs(except){
+  const r = cropUI.rect;
+  const set = function(id, v){ if(id !== except) cropEl(id).value = cropMm(Math.max(0, v)); };
+  set("cropTop", r.y);
+  set("cropBottom", cropUI.viewH - r.y - r.h);
+  set("cropLeft", r.x);
+  set("cropRight", cropUI.viewW - r.x - r.w);
+}
+
+/* typed margins (mm) -> box; a margin that would leave less than the minimum is shrunk to fit */
+function cropFromInputs(changed){
+  const W = cropUI.viewW, H = cropUI.viewH;
+  const val = function(id){ const v = parseFloat(cropEl(id).value); return isFinite(v) && v > 0 ? v * PT_PER_MM : 0; };
+  let t = val("cropTop"), b = val("cropBottom"), l = val("cropLeft"), rr = val("cropRight");
+  if(W - l - rr < CROP_MIN_PT){
+    if(changed === "cropLeft") l = Math.max(0, W - rr - CROP_MIN_PT); else rr = Math.max(0, W - l - CROP_MIN_PT);
+    if(W - l - rr < CROP_MIN_PT){ l = 0; rr = Math.max(0, W - CROP_MIN_PT); }
+  }
+  if(H - t - b < CROP_MIN_PT){
+    if(changed === "cropTop") t = Math.max(0, H - b - CROP_MIN_PT); else b = Math.max(0, H - t - CROP_MIN_PT);
+    if(H - t - b < CROP_MIN_PT){ t = 0; b = Math.max(0, H - CROP_MIN_PT); }
+  }
+  let rect = { x: l, y: t, w: W - l - rr, h: H - t - b };
+  const ratio = cropUI.ratio;
+  if(ratio){
+    /* the typed side decides; the other direction follows, centred where the box was */
+    const old = cropUI.rect;
+    if(changed === "cropTop" || changed === "cropBottom"){
+      let h = rect.h, w = h * ratio;
+      if(w > W){ w = W; h = w / ratio; if(changed === "cropTop") t = H - b - h; }
+      const cx = old.x + old.w / 2;
+      rect = { x: Math.max(0, Math.min(W - w, cx - w / 2)), y: changed === "cropTop" ? t : H - b - h, w: w, h: h };
+    }else{
+      let w = rect.w, h = w / ratio;
+      if(h > H){ h = H; w = h * ratio; if(changed === "cropLeft") l = W - rr - w; }
+      const cy = old.y + old.h / 2;
+      rect = { x: changed === "cropLeft" ? l : W - rr - w, y: Math.max(0, Math.min(H - h, cy - h / 2)), w: w, h: h };
+    }
+    rect.x = Math.max(0, Math.min(W - rect.w, rect.x));
+    rect.y = Math.max(0, Math.min(H - rect.h, rect.y));
+  }
+  cropUI.rect = rect;
+  cropDrawBox();
+  if(ratio) cropSyncInputs(changed);
+}
+
+/* pointer position -> page points (display orientation), kept on the page */
+function cropPoint(e){
+  const r = cropEl("cropWrap").getBoundingClientRect();
+  return {
+    x: Math.max(0, Math.min(cropUI.viewW, (e.clientX - r.left) / cropUI.scale)),
+    y: Math.max(0, Math.min(cropUI.viewH, (e.clientY - r.top) / cropUI.scale))
+  };
+}
+
+function cropPointerDown(e){
+  if(e.button !== 0 || !cropUI.page) return;
+  e.preventDefault();
+  const p = cropPoint(e), r = cropUI.rect;
+  const h = e.target.dataset ? e.target.dataset.h : null;
+  let mode;
+  if(h) mode = h;
+  else if(e.target.closest("#cropBox") && !cropIsFull()) mode = "move";
+  else mode = "new";      // outside the box, or the box is still the whole page: draw a new one
+  cropUI.drag = { mode: mode, start: p, orig: { x: r.x, y: r.y, w: r.w, h: r.h }, id: e.pointerId };
+  cropEl("cropWrap").setPointerCapture(e.pointerId);
+}
+function cropPointerMove(e){
+  const d = cropUI.drag;
+  if(!d || e.pointerId !== d.id) return;
+  const p = cropPoint(e), W = cropUI.viewW, H = cropUI.viewH, o = d.orig, M = CROP_MIN_PT;
+  let x0 = o.x, y0 = o.y, x1 = o.x + o.w, y1 = o.y + o.h;
+  if(d.mode === "move"){
+    const dx = Math.max(-o.x, Math.min(W - x1, p.x - d.start.x));
+    const dy = Math.max(-o.y, Math.min(H - y1, p.y - d.start.y));
+    x0 += dx; x1 += dx; y0 += dy; y1 += dy;
+  }else if(cropUI.ratio && d.mode === "new"){
+    if(Math.abs(p.x - d.start.x) < M && Math.abs(p.y - d.start.y) < M) return;
+    const b = cropFromAnchor(d.start.x, d.start.y, p.x, p.y);
+    if(b.w < cropMinW()) return;
+    x0 = b.x; y0 = b.y; x1 = b.x + b.w; y1 = b.y + b.h;
+  }else if(cropUI.ratio && d.mode.length === 2){
+    /* corner: the opposite corner stays put */
+    const ax = d.mode.indexOf("w") >= 0 ? o.x + o.w : o.x, ay = d.mode.indexOf("n") >= 0 ? o.y + o.h : o.y;
+    const b = cropFromAnchor(ax, ay, p.x, p.y);
+    if(b.w < cropMinW()) return;
+    x0 = b.x; y0 = b.y; x1 = b.x + b.w; y1 = b.y + b.h;
+  }else if(cropUI.ratio){
+    /* side: that side moves, the other direction follows around the centre */
+    const r = cropUI.ratio;
+    if(d.mode === "e" || d.mode === "w"){
+      let w = d.mode === "e" ? p.x - o.x : o.x + o.w - p.x;
+      w = Math.max(cropMinW(), Math.min(w, d.mode === "e" ? W - o.x : o.x + o.w, H * r));
+      const h = w / r, cy = o.y + o.h / 2;
+      y0 = Math.max(0, Math.min(H - h, cy - h / 2)); y1 = y0 + h;
+      if(d.mode === "e"){ x0 = o.x; x1 = o.x + w; } else { x1 = o.x + o.w; x0 = x1 - w; }
+    }else{
+      let h = d.mode === "s" ? p.y - o.y : o.y + o.h - p.y;
+      h = Math.max(cropMinW() / r, Math.min(h, d.mode === "s" ? H - o.y : o.y + o.h, W / r));
+      const w = h * r, cx = o.x + o.w / 2;
+      x0 = Math.max(0, Math.min(W - w, cx - w / 2)); x1 = x0 + w;
+      if(d.mode === "s"){ y0 = o.y; y1 = o.y + h; } else { y1 = o.y + o.h; y0 = y1 - h; }
+    }
+  }else if(d.mode === "new"){
+    x0 = Math.min(d.start.x, p.x); x1 = Math.max(d.start.x, p.x);
+    y0 = Math.min(d.start.y, p.y); y1 = Math.max(d.start.y, p.y);
+    if(x1 - x0 < M || y1 - y0 < M) return;   // a click, not a box yet
+  }else{
+    if(d.mode.indexOf("w") >= 0) x0 = Math.min(p.x, x1 - M);
+    if(d.mode.indexOf("e") >= 0) x1 = Math.max(p.x, x0 + M);
+    if(d.mode.indexOf("n") >= 0) y0 = Math.min(p.y, y1 - M);
+    if(d.mode.indexOf("s") >= 0) y1 = Math.max(p.y, y0 + M);
+  }
+  cropUI.rect = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  cropDrawBox();
+  cropSyncInputs();
+}
+function cropPointerUp(e){
+  const d = cropUI.drag;
+  if(!d || e.pointerId !== d.id) return;
+  try{ cropEl("cropWrap").releasePointerCapture(e.pointerId); }catch(err){}
+  cropUI.drag = null;
+}
+
+/* display box (page points, turned by the page's rotation in this app) -> stored annotation space (the page as it is
+   on paper, turned only by its own /Rotate) — the same mapping screenToAnnot uses */
+function cropToAnnotSpace(doc, entry, r){
+  const view = annotViewTransform(doc, entry);
+  const map = function(x, y){
+    switch(view.rot){
+      case 90:  return { x: y, y: view.viewW - x };
+      case 180: return { x: view.viewW - x, y: view.viewH - y };
+      case 270: return { x: view.viewH - y, y: x };
+      default:  return { x: x, y: y };
+    }
+  };
+  const a = map(r.x, r.y), b = map(r.x + r.w, r.y + r.h);
+  return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) };
+}
+
+async function applyCrop(){
+  const doc = cropUI.doc, entry = cropUI.entry, index = cropUI.index, page = cropUI.page;
+  if(!doc || !entry || !page) return;
+  if(doc.pages[index] !== entry){ toast("ページが変わったため、トリミングを中止しました"); closeCropView(); return; }
+  const R = cropToAnnotSpace(doc, entry, cropUI.rect);
+  closeCropView();
+  showOverlay("トリミングしています…");
+  await nextFrame();
+  try{
+    const src = doc.sources.get(entry.srcId);
+    const lib = await getLibDoc(src);
+    /* page space -> PDF user space with pdf.js's own conversion, so the page's /Rotate and any existing CropBox
+       offset are taken into account */
+    const v0 = page.getViewport({ scale: 1 });
+    const p1 = v0.convertToPdfPoint(R.x, R.y), p2 = v0.convertToPdfPoint(R.x + R.w, R.y + R.h);
+    let bx = Math.min(p1[0], p2[0]), by = Math.min(p1[1], p2[1]);
+    let bw = Math.abs(p2[0] - p1[0]), bh = Math.abs(p2[1] - p1[1]);
+    const out = await PDFLib.PDFDocument.create();
+    const copied = await out.copyPages(lib, [entry.srcPage - 1]);
+    const pg = out.addPage(copied[0]);
+    const mb = pg.getMediaBox();
+    const nx = Math.max(bx, mb.x), ny = Math.max(by, mb.y);
+    bw = Math.min(bx + bw, mb.x + mb.width) - nx; bh = Math.min(by + bh, mb.y + mb.height) - ny;
+    bx = nx; by = ny;
+    if(!(bw > 1 && bh > 1)) throw new Error("範囲がページの外です");
+    pg.setCropBox(bx, by, bw, bh);
+    /* boxes other programs may print or trim by are narrowed to the same area, when the page has them */
+    ["TrimBox", "BleedBox", "ArtBox"].forEach(function(k){
+      if(pg.node.get(PDFLib.PDFName.of(k))) pg.node.set(PDFLib.PDFName.of(k), out.context.obj([bx, by, bx + bw, by + bh]));
+    });
+    const bytes = await out.save();
+    const newSrc = await createSource(new Uint8Array(bytes), src.name || doc.name);
+    doc.sources.set(newSrc.id, newSrc);
+    persistSourceBytes(doc.id, newSrc);
+    /* annotations stay where they were on the paper: shifted by the cut-off margin; any left wholly outside go */
+    let dropped = 0;
+    const kept = [];
+    (entry.annotations || []).forEach(function(a){
+      const b = annotHitBounds(a);
+      if(b.x + b.w < R.x || b.y + b.h < R.y || b.x > R.x + R.w || b.y > R.y + R.h){ dropped++; return; }
+      const c = Object.assign({}, a);
+      c.x = a.x - R.x; c.y = a.y - R.y;
+      kept.push(c);
+    });
+    pushHistory("トリミング");
+    doc.pages[index] = makeEntry(newSrc, 1, entry.rotation, kept);
+    state.activeIndex = index;
+    renderViews();
+    renderTabs();
+    scrollToPage(index, true);
+    toast((index + 1) + " ページ目をトリミングしました" + (dropped ? "（範囲外の注釈 " + dropped + " 個を削除）" : ""));
+  }catch(err){
+    console.error(err);
+    toast("トリミングできませんでした：" + (err && err.message ? err.message : "不明なエラー"));
+  }finally{
+    hideOverlay();
+  }
+}
+
+(function wireCrop(){
+  const btn = cropEl("btnCrop");
+  if(!btn) return;
+  btn.addEventListener("click", openCropView);
+  cropEl("cropCancel").addEventListener("click", closeCropView);
+  cropEl("cropApply").addEventListener("click", applyCrop);
+  cropEl("cropReset").addEventListener("click", function(){
+    cropUI.rect = cropUI.ratio ? cropFitRatio(cropUI.ratio) : { x: 0, y: 0, w: cropUI.viewW, h: cropUI.viewH };
+    cropDrawBox(); cropSyncInputs();
+  });
+  cropEl("cropRatio").addEventListener("change", function(){
+    if(this.value === "__add"){
+      this.value = cropUI.ratioId || "free";
+      cropEl("cropAddName").value = ""; cropEl("cropAddW").value = ""; cropEl("cropAddH").value = "";
+      cropEl("cropAddForm").hidden = false;
+      cropEl("cropAddW").focus();
+      return;
+    }
+    cropChooseRatio(this.value);
+  });
+  cropEl("cropSwap").addEventListener("click", function(){
+    if(!cropUI.ratio) return;
+    cropUI.ratio = 1 / cropUI.ratio;
+    const old = cropUI.rect, cx = old.x + old.w / 2, cy = old.y + old.h / 2;
+    /* keep the box's size as far as the page allows, around the same centre */
+    let w = old.h, h = old.w;
+    const f = cropFitRatio(cropUI.ratio);
+    if(w > f.w){ w = f.w; h = f.h; }
+    cropUI.rect = { x: Math.max(0, Math.min(cropUI.viewW - w, cx - w / 2)), y: Math.max(0, Math.min(cropUI.viewH - h, cy - h / 2)), w: w, h: h };
+    cropDrawBox(); cropSyncInputs();
+  });
+  cropEl("cropAddCancel").addEventListener("click", function(){ cropEl("cropAddForm").hidden = true; });
+  cropEl("cropAddOk").addEventListener("click", function(){
+    const w = parseFloat(cropEl("cropAddW").value), h = parseFloat(cropEl("cropAddH").value);
+    if(!(w > 0) || !(h > 0)){ toast("幅と高さを数字で入れてください（例：91 と 55）"); return; }
+    const name = cropEl("cropAddName").value.trim() || (w + ":" + h);
+    const list = cropLoadCustom();
+    list.push({ name: name, w: w, h: h });
+    cropSaveCustom(list);
+    cropEl("cropAddForm").hidden = true;
+    cropChooseRatio("c" + (list.length - 1));
+    toast("比率「" + name + "」を追加しました");
+  });
+  ["cropAddName", "cropAddW", "cropAddH"].forEach(function(id){
+    cropEl(id).addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ cropEl("cropAddOk").click(); e.preventDefault(); }
+      else if(e.key === "Escape"){ cropEl("cropAddForm").hidden = true; e.preventDefault(); e.stopPropagation(); }
+    });
+  });
+  cropEl("cropDelRatio").addEventListener("click", function(){
+    const m = /^c(\d+)$/.exec(cropEl("cropRatio").value);
+    if(!m) return;
+    const list = cropLoadCustom();
+    const gone = list.splice(+m[1], 1)[0];
+    cropSaveCustom(list);
+    cropChooseRatio("free");
+    if(gone) toast("比率「" + (gone.name || "") + "」を削除しました");
+  });
+  ["cropTop", "cropBottom", "cropLeft", "cropRight"].forEach(function(id){
+    cropEl(id).addEventListener("input", function(){ cropFromInputs(id); });
+    cropEl(id).addEventListener("change", function(){ cropFromInputs(id); cropSyncInputs(); });
+    cropEl(id).addEventListener("keydown", function(e){ if(e.key === "Enter"){ cropFromInputs(id); cropSyncInputs(); e.preventDefault(); } });
+  });
+  const wrap = cropEl("cropWrap");
+  wrap.addEventListener("pointerdown", cropPointerDown);
+  wrap.addEventListener("pointermove", cropPointerMove);
+  wrap.addEventListener("pointerup", cropPointerUp);
+  wrap.addEventListener("pointercancel", cropPointerUp);
+  document.addEventListener("keydown", function(e){
+    if(!document.body.classList.contains("crop-open")) return;
+    if(e.key !== "Escape") return;
+    if(!cropEl("cropAddForm").hidden){ cropEl("cropAddForm").hidden = true; e.stopPropagation(); e.preventDefault(); return; }
+    closeCropView(); e.stopPropagation(); e.preventDefault();
+  }, true);
+  window.addEventListener("resize", function(){ if(document.body.classList.contains("crop-open")) cropRender(); });
 })();
 
 /* "Print as PDF": assembles the document exactly as "save" does (originals' images,
